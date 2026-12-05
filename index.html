@@ -1085,7 +1085,10 @@
               >
             </div>
           </div>
-          <div class="side-note" id="sync-note">El avance se guarda en este dispositivo y se sincroniza con la nube al iniciar sesión.</div>
+          <div class="side-note" id="sync-note">
+            El avance se guarda en este dispositivo y se sincroniza con la nube
+            al iniciar sesión.
+          </div>
         </div>
       </aside>
 
@@ -1819,7 +1822,7 @@
       </main>
     </div>
     <script src="/config.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/vendor/supabase.js"></script>
     <script>
       const navButtons = [...document.querySelectorAll(".nav button")];
       const views = [...document.querySelectorAll(".view")];
@@ -1907,7 +1910,10 @@
 
       function writeLocalChecklist(key, checked, ts) {
         localStorage.setItem(`multimedia:${key}`, String(checked));
-        localStorage.setItem(`multimedia:ts:${key}`, new Date(ts).toISOString());
+        localStorage.setItem(
+          `multimedia:ts:${key}`,
+          new Date(ts).toISOString(),
+        );
       }
 
       function applyChecklistState(state) {
@@ -1922,26 +1928,26 @@
       }
 
       function applyChecklistValue(key, checked) {
-        document
-          .querySelectorAll(`[data-key="${key}"]`)
-          .forEach((sameTask) => {
-            sameTask.checked = checked;
-            sameTask
-              .closest(".task, .check-row")
-              ?.classList.toggle("done", checked);
-          });
+        document.querySelectorAll(`[data-key="${key}"]`).forEach((sameTask) => {
+          sameTask.checked = checked;
+          sameTask
+            .closest(".task, .check-row")
+            ?.classList.toggle("done", checked);
+        });
         updateProgress();
       }
 
       async function saveChecklistToCloud(key, checked, ts) {
         if (!supabaseClient || !checklistSyncEnabled) return;
-        const { error } = await supabaseClient
+        const { data, error } = await supabaseClient
           .from("multimedia_checklist")
           .upsert({
             item_key: key,
             is_done: checked,
             updated_at: new Date(ts).toISOString(),
-          });
+          })
+          .select("updated_at")
+          .single();
         if (error) {
           setPersistentStatus("Error de sincronización", "error");
           flashStatus(
@@ -1950,6 +1956,9 @@
             `No se pudo guardar “${key}” en la nube: ${taskErrorMessage(error)}`,
           );
         } else {
+          const serverTs = Date.parse(data.updated_at);
+          if (!Number.isNaN(serverTs))
+            writeLocalChecklist(key, checked, serverTs);
           setPersistentStatus("Nube sincronizada", "ok");
         }
       }
@@ -1961,7 +1970,11 @@
           .select("item_key, is_done, updated_at");
         if (error) {
           setPersistentStatus("Error de sincronización", "error");
-          flashStatus("Error de sincronización", "error", taskErrorMessage(error));
+          flashStatus(
+            "Error de sincronización",
+            "error",
+            taskErrorMessage(error),
+          );
           return;
         }
         const rows = new Map((data || []).map((row) => [row.item_key, row]));
@@ -1979,23 +1992,22 @@
                 updated_at: new Date(localTs).toISOString(),
               });
             } else {
-              state[key] = row.is_done;
               writeLocalChecklist(key, row.is_done, cloudTs);
+              state[key] = row.is_done;
             }
-          } else if (state[key]) {
-            const ts = localTs || Date.now();
-            writeLocalChecklist(key, true, ts);
+          } else if (localTs) {
             uploads.push({
               item_key: key,
-              is_done: true,
-              updated_at: new Date(ts).toISOString(),
+              is_done: state[key],
+              updated_at: new Date(localTs).toISOString(),
             });
           }
         });
         if (uploads.length) {
-          const { error: upsertError } = await supabaseClient
+          const { data: savedRows, error: upsertError } = await supabaseClient
             .from("multimedia_checklist")
-            .upsert(uploads);
+            .upsert(uploads)
+            .select("item_key, is_done, updated_at");
           if (upsertError) {
             setPersistentStatus("Error de sincronización", "error");
             flashStatus(
@@ -2006,10 +2018,21 @@
             applyChecklistState(state);
             return;
           }
+          (savedRows || []).forEach((row) => {
+            const serverTs = Date.parse(row.updated_at);
+            if (!Number.isNaN(serverTs)) {
+              state[row.item_key] = row.is_done;
+              writeLocalChecklist(row.item_key, row.is_done, serverTs);
+            }
+          });
         }
         applyChecklistState(state);
         setPersistentStatus("Nube sincronizada", "ok");
-        flashStatus("Listas sincronizadas", "ok", "Listas sincronizadas con la nube.");
+        flashStatus(
+          "Listas sincronizadas",
+          "ok",
+          "Listas sincronizadas con la nube.",
+        );
       }
 
       function handleRemoteChecklist(row) {
@@ -2035,12 +2058,20 @@
           .channel("multimedia-sync")
           .on(
             "postgres_changes",
-            { event: "INSERT", schema: "public", table: "multimedia_checklist" },
+            {
+              event: "INSERT",
+              schema: "public",
+              table: "multimedia_checklist",
+            },
             (payload) => handleRemoteChecklist(payload.new),
           )
           .on(
             "postgres_changes",
-            { event: "UPDATE", schema: "public", table: "multimedia_checklist" },
+            {
+              event: "UPDATE",
+              schema: "public",
+              table: "multimedia_checklist",
+            },
             (payload) => handleRemoteChecklist(payload.new),
           )
           .on(
@@ -2123,7 +2154,10 @@
           return "Revisa los datos de la tarea: título, área o responsable no válidos.";
         if (error?.code === "23503")
           return "Referencia no válida. Revisa los datos enviados.";
-        if (error?.code === "PGRST02" || error?.message?.includes("fetch failed"))
+        if (
+          error?.code === "PGRST02" ||
+          error?.message?.includes("fetch failed")
+        )
           return "No hay conexión con Supabase. Revisa tu internet.";
         return error?.message || "Ocurrió un error al conectar con Supabase.";
       }
@@ -2249,6 +2283,29 @@
 
       async function updateCrudSession(session) {
         const signedIn = Boolean(session?.user);
+        if (signedIn) {
+          const { data: membership, error: membershipError } =
+            await supabaseClient
+              .from("multimedia_allowed_users")
+              .select("email")
+              .maybeSingle();
+          if (membershipError || !membership) {
+            checklistSyncEnabled = false;
+            await supabaseClient.auth.signOut({ scope: "local" });
+            crudLoginForm.classList.remove("crud-hidden");
+            crudAuthenticated.classList.add("crud-hidden");
+            crudUser.textContent = "";
+            resetCrudForm();
+            crudTaskList.replaceChildren();
+            setCrudStatus(
+              membershipError
+                ? taskErrorMessage(membershipError)
+                : "Esta cuenta no está autorizada para el equipo. Pide al administrador que agregue su correo en multimedia_allowed_users.",
+              "error",
+            );
+            return;
+          }
+        }
         crudLoginForm.classList.toggle("crud-hidden", signedIn);
         crudAuthenticated.classList.toggle("crud-hidden", !signedIn);
         crudUser.textContent = signedIn ? session.user.email : "";
