@@ -1,0 +1,2110 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f5ef" />
+    <title>Ministerio Multimedia | Equipo</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+      :root {
+        color-scheme: light;
+        --paper: #f3f5ef;
+        --surface: #fffefa;
+        --ink: #1c3028;
+        --muted: #64736a;
+        --line: #dce3d8;
+        --green: #245b45;
+        --green-soft: #e5eee6;
+        --orange: #e77850;
+        --orange-soft: #fbe9df;
+        --yellow: #eac75c;
+        --shadow: 0 16px 42px rgba(32, 57, 42, 0.07);
+        --radius: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "DM Sans", "Segoe UI", sans-serif;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        color: inherit;
+      }
+      .app {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+      }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 27px 19px 22px;
+        display: flex;
+        flex-direction: column;
+        background: #e9eee6;
+        border-right: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 9px;
+        margin-bottom: 45px;
+      }
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--green);
+        color: #fffefa;
+        font-family: Manrope, sans-serif;
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: 0;
+      }
+      .brand-name {
+        font:
+          800 14px/1.2 Manrope,
+          sans-serif;
+        letter-spacing: 0;
+      }
+      .brand-sub {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .nav-label {
+        padding: 0 10px;
+        margin: 0 0 10px;
+        color: #7a887f;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .nav {
+        display: grid;
+        gap: 4px;
+      }
+      .nav button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 11px 12px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #52635a;
+        text-align: left;
+        cursor: pointer;
+        transition:
+          background 0.18s,
+          color 0.18s,
+          transform 0.18s;
+      }
+      .nav button:hover {
+        background: rgba(255, 255, 255, 0.62);
+        color: var(--ink);
+      }
+      .nav button:active {
+        transform: translateY(1px);
+      }
+      .nav button[aria-current="page"] {
+        background: var(--green);
+        color: white;
+        font-weight: 700;
+      }
+      .nav-icon {
+        width: 20px;
+        text-align: center;
+        font-size: 16px;
+      }
+      .side-bottom {
+        margin-top: auto;
+      }
+      .team-mini {
+        padding: 16px 12px 12px;
+        border-top: 1px solid #d5ded2;
+      }
+      .team-mini h2 {
+        margin: 0 0 10px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+      }
+      .mini-member {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 10px 0;
+        font-size: 12px;
+      }
+      .avatar {
+        width: 27px;
+        height: 27px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #d8e6d9;
+        color: var(--green);
+        font-size: 10px;
+        font-weight: 800;
+      }
+      .mini-member:nth-of-type(3) .avatar {
+        background: #f5dfd3;
+        color: #96533c;
+      }
+      .mini-member:nth-of-type(4) .avatar {
+        background: #f3e8b9;
+        color: #79611a;
+      }
+      .mini-role {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+      }
+      .side-note {
+        padding: 10px 12px 0;
+        color: #7a887f;
+        font-size: 10px;
+      }
+
+      main {
+        min-width: 0;
+        padding: 28px clamp(20px, 4vw, 58px) 60px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        max-width: 1180px;
+        margin: 0 auto 36px;
+      }
+      .crumb {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .today {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 11px;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        background: var(--surface);
+        color: #516158;
+        font-size: 11px;
+      }
+      .today-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--orange);
+      }
+      .content {
+        width: min(100%, 1180px);
+        margin: 0 auto;
+      }
+      .view {
+        display: none;
+        animation: enter 0.32s ease both;
+      }
+      .view.active {
+        display: block;
+      }
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(7px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .eyebrow {
+        margin: 0 0 9px;
+        color: var(--green);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Manrope, "Segoe UI", sans-serif;
+        letter-spacing: 0;
+      }
+      h1 {
+        max-width: 700px;
+        margin-bottom: 11px;
+        font-size: clamp(32px, 4vw, 48px);
+        line-height: 1.1;
+        font-weight: 800;
+      }
+      .lead {
+        max-width: 640px;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .intro-row {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+      .intro-meta {
+        flex: 0 0 auto;
+        padding: 11px 15px;
+        border-left: 2px solid var(--orange);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .intro-meta strong {
+        display: block;
+        color: var(--ink);
+        font-size: 14px;
+      }
+      .overview-grid {
+        display: grid;
+        grid-template-columns: 1.12fr 0.88fr;
+        gap: 20px;
+        margin-bottom: 34px;
+      }
+      .feature {
+        position: relative;
+        overflow: hidden;
+        min-height: 228px;
+        padding: 25px 27px;
+        border-radius: var(--radius);
+        background: var(--green);
+        color: #fffefa;
+        box-shadow: var(--shadow);
+      }
+      .feature::after {
+        content: "";
+        position: absolute;
+        width: 210px;
+        height: 210px;
+        right: -74px;
+        bottom: -123px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 24px rgba(255, 255, 255, 0.035),
+          0 0 0 49px rgba(255, 255, 255, 0.025);
+      }
+      .feature .eyebrow {
+        color: #c9e2ca;
+      }
+      .feature h2 {
+        max-width: 370px;
+        margin-bottom: 10px;
+        font-size: 25px;
+        line-height: 1.2;
+      }
+      .feature p {
+        max-width: 420px;
+        margin-bottom: 18px;
+        color: #dce9df;
+        font-size: 13px;
+      }
+      .feature-foot {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.27);
+        border-radius: 99px;
+        color: #f4f8f2;
+        font-size: 10px;
+      }
+      .meeting-card {
+        padding: 22px 23px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+      .meeting-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .meeting-head h2 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .tag {
+        padding: 5px 8px;
+        border-radius: 5px;
+        background: var(--orange-soft);
+        color: #8d4a31;
+        font-size: 10px;
+        font-weight: 700;
+      }
+      .meeting-card p {
+        margin-bottom: 10px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .meeting-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 0;
+        border-top: 1px solid #edf0e9;
+        font-size: 12px;
+      }
+      .meeting-line strong {
+        font-weight: 700;
+      }
+      .section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 32px 0 13px;
+      }
+      .section-heading h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .section-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .member-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-block: 1px solid var(--line);
+      }
+      .member {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px 12px;
+        min-width: 0;
+      }
+      .member > div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .member + .member {
+        border-left: 1px solid var(--line);
+      }
+      .member .avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 11px;
+      }
+      .member strong {
+        display: block;
+        font-size: 12px;
+      }
+      .member small {
+        color: var(--muted);
+        font-size: 10px;
+      }
+      .task-list {
+        border-top: 1px solid var(--line);
+      }
+      .crud-panel {
+        margin: 24px 0 34px;
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+      .crud-head,
+      .crud-actions,
+      .crud-item-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .crud-head {
+        margin-bottom: 15px;
+      }
+      .crud-head h2 {
+        margin: 0;
+        font-size: 17px;
+      }
+      .crud-status {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .crud-status[data-kind="error"] {
+        color: #a03b2f;
+      }
+      .crud-status[data-kind="success"] {
+        color: var(--green);
+      }
+      .crud-login,
+      .crud-form {
+        display: grid;
+        gap: 12px;
+      }
+      .crud-login {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        align-items: end;
+      }
+      .crud-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 15px 0;
+        border-top: 1px solid var(--line);
+      }
+      .crud-field {
+        display: grid;
+        gap: 5px;
+        min-width: 0;
+      }
+      .crud-field label {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .crud-field input,
+      .crud-field select,
+      .crud-field textarea {
+        width: 100%;
+        min-width: 0;
+        padding: 9px 10px;
+        border: 1px solid #cbd6cc;
+        border-radius: 7px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 13px;
+      }
+      .crud-field textarea {
+        min-height: 72px;
+        resize: vertical;
+      }
+      .crud-span {
+        grid-column: 1 / -1;
+      }
+      .crud-button {
+        min-height: 36px;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .crud-button.primary {
+        border-color: var(--green);
+        background: var(--green);
+        color: #fff;
+      }
+      .crud-button.danger {
+        color: #963f31;
+      }
+      .crud-button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      .crud-list {
+        display: grid;
+        gap: 0;
+        border-top: 1px solid var(--line);
+      }
+      .crud-item {
+        display: grid;
+        grid-template-columns: 19px minmax(0, 1fr) auto;
+        gap: 11px;
+        align-items: start;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .crud-item input[type="checkbox"] {
+        margin: 3px 0 0;
+        accent-color: var(--green);
+      }
+      .crud-item-title {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .crud-item.done .crud-item-title {
+        color: #7b8980;
+        text-decoration: line-through;
+      }
+      .crud-item-meta {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .crud-item-controls {
+        display: flex;
+        gap: 6px;
+      }
+      .crud-item-controls .crud-button {
+        min-height: 30px;
+        padding: 5px 8px;
+      }
+      .crud-empty {
+        padding: 15px 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .crud-user {
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .crud-hidden {
+        display: none !important;
+      }
+      .task {
+        display: grid;
+        grid-template-columns: 19px minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 12px;
+        padding: 14px 5px;
+        border-bottom: 1px solid var(--line);
+      }
+      .task input[type="checkbox"] {
+        appearance: none;
+        width: 17px;
+        height: 17px;
+        margin: 3px 0 0;
+        border: 1.5px solid #aebbb0;
+        border-radius: 5px;
+        background: var(--surface);
+        cursor: pointer;
+      }
+      .task input[type="checkbox"]:checked {
+        border-color: var(--green);
+        background: var(--green);
+      }
+      .task input[type="checkbox"]:checked::after {
+        content: "✓";
+        display: block;
+        color: white;
+        font-size: 12px;
+        line-height: 15px;
+        text-align: center;
+      }
+      .task-title {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .task-detail {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .task-owner {
+        padding: 4px 8px;
+        border-radius: 5px;
+        background: var(--green-soft);
+        color: var(--green);
+        font-size: 10px;
+        white-space: nowrap;
+      }
+      .task.done .task-title {
+        color: #7b8980;
+        text-decoration: line-through;
+      }
+      .task.done .task-owner {
+        opacity: 0.62;
+      }
+      .progress-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .progress-track {
+        width: 110px;
+        height: 5px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: #dfe6dc;
+      }
+      .progress-fill {
+        width: 0;
+        height: 100%;
+        background: var(--orange);
+        transition: width 0.25s ease;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 34px;
+      }
+      .plain-panel {
+        min-width: 0;
+      }
+      .plain-panel h2 {
+        margin-bottom: 4px;
+        font-size: 19px;
+      }
+      .plain-panel > p {
+        margin-bottom: 17px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .checklist {
+        border-top: 1px solid var(--line);
+      }
+      .check-row {
+        display: grid;
+        grid-template-columns: 18px 1fr;
+        align-items: start;
+        gap: 10px;
+        padding: 11px 2px;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+      }
+      .check-row input {
+        accent-color: var(--green);
+        margin: 3px 0 0;
+      }
+      .check-row.done span {
+        color: #7b8980;
+        text-decoration: line-through;
+      }
+      .numbered {
+        counter-reset: step;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        border-top: 1px solid var(--line);
+      }
+      .numbered li {
+        counter-increment: step;
+        position: relative;
+        min-height: 41px;
+        padding: 10px 0 10px 42px;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+      }
+      .numbered li::before {
+        content: counter(step, decimal-leading-zero);
+        position: absolute;
+        left: 0;
+        top: 9px;
+        color: var(--orange);
+        font:
+          700 11px Manrope,
+          sans-serif;
+      }
+      .callout {
+        margin-top: 24px;
+        padding: 16px 18px;
+        border-left: 3px solid var(--orange);
+        background: #f8eee6;
+        color: #614d40;
+        font-size: 12px;
+      }
+      .callout strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #533d30;
+      }
+      .block-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 30px 0 10px;
+      }
+      .block-title span {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--green-soft);
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .block-title h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .block-title small {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .buy-groups {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+      }
+      .buy-group h3 {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font:
+          700 10px "DM Sans",
+          sans-serif;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .compact-checks {
+        border-top: 1px solid var(--line);
+      }
+      .compact-checks .check-row {
+        padding-block: 10px;
+      }
+      .social-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 28px;
+        margin-top: 25px;
+      }
+      .footnote {
+        margin-top: 34px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        color: #809086;
+        font-size: 10px;
+      }
+      .mobile-brand {
+        display: none;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid rgba(231, 120, 80, 0.48);
+        outline-offset: 3px;
+      }
+
+      @media (max-width: 860px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          position: sticky;
+          z-index: 5;
+          top: 0;
+          width: 100%;
+          height: auto;
+          padding: 10px 14px 8px;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .brand {
+          display: none;
+        }
+        .nav-label,
+        .side-bottom {
+          display: none;
+        }
+        .nav {
+          display: flex;
+          gap: 5px;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+        .nav::-webkit-scrollbar {
+          display: none;
+        }
+        .nav button {
+          flex: 0 0 auto;
+          width: auto;
+          gap: 7px;
+          padding: 8px 10px;
+          font-size: 11px;
+          white-space: nowrap;
+        }
+        .nav-icon {
+          width: auto;
+        }
+        .mobile-brand {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin: 0 0 9px 4px;
+          font:
+            800 12px Manrope,
+            sans-serif;
+        }
+        .mobile-brand .brand-mark {
+          width: 26px;
+          height: 26px;
+          border-radius: 7px;
+          font-size: 10px;
+        }
+        main {
+          padding: 18px 18px 42px;
+        }
+        .topbar {
+          margin-bottom: 25px;
+        }
+      }
+      @media (max-width: 620px) {
+        .crud-panel {
+          padding: 15px;
+        }
+        .crud-login,
+        .crud-form {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .crud-span {
+          grid-column: auto;
+        }
+        .crud-login .crud-button {
+          width: 100%;
+        }
+        .crud-item {
+          grid-template-columns: 19px minmax(0, 1fr);
+        }
+        .crud-item-controls {
+          grid-column: 2;
+        }
+        .nav {
+          display: grid;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 2px;
+          overflow: visible;
+        }
+        .nav button {
+          flex-direction: column;
+          justify-content: center;
+          gap: 2px;
+          width: 100%;
+          min-width: 0;
+          padding: 6px 3px;
+          font-size: 10px;
+          line-height: 1.1;
+          white-space: nowrap;
+        }
+        .nav-icon {
+          font-size: 16px;
+        }
+        .intro-row {
+          display: block;
+        }
+        .intro-meta {
+          display: inline-block;
+          margin-top: 8px;
+        }
+        .overview-grid,
+        .columns,
+        .buy-groups,
+        .social-grid {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+        .feature {
+          min-height: 210px;
+        }
+        .member-row {
+          grid-template-columns: 1fr;
+        }
+        .member + .member {
+          border-top: 1px solid var(--line);
+          border-left: 0;
+        }
+        .section-heading {
+          align-items: start;
+          flex-direction: column;
+        }
+        .task {
+          grid-template-columns: 19px minmax(0, 1fr);
+        }
+        .task-owner {
+          grid-column: 2;
+          justify-self: start;
+        }
+        .today {
+          font-size: 10px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" aria-label="Navegación principal">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">MM</div>
+          <div>
+            <div class="brand-name">Ministerio Multimedia</div>
+            <div class="brand-sub">Equipo de servicio</div>
+          </div>
+        </div>
+        <div class="mobile-brand">
+          <div class="brand-mark" aria-hidden="true">MM</div>
+          <span>Ministerio Multimedia</span>
+        </div>
+        <p class="nav-label">Espacio del equipo</p>
+        <nav class="nav">
+          <button
+            type="button"
+            data-view="inicio"
+            data-short="Inicio"
+            aria-label="Inicio"
+            aria-current="page"
+          >
+            <span class="nav-icon" aria-hidden="true">⌂</span>Inicio
+          </button>
+          <button
+            type="button"
+            data-view="tareas"
+            data-short="Tareas"
+            aria-label="Tareas"
+          >
+            <span class="nav-icon" aria-hidden="true">☷</span>Tareas
+          </button>
+          <button
+            type="button"
+            data-view="reuniones"
+            data-short="Reuniones"
+            aria-label="Reuniones"
+          >
+            <span class="nav-icon" aria-hidden="true">◷</span>Reuniones
+          </button>
+          <button
+            type="button"
+            data-view="compras"
+            data-short="Compras"
+            aria-label="Compras"
+          >
+            <span class="nav-icon" aria-hidden="true">＋</span>Compras
+          </button>
+          <button
+            type="button"
+            data-view="logistica"
+            data-short="Logística"
+            aria-label="Logística"
+          >
+            <span class="nav-icon" aria-hidden="true">▤</span>Logística
+          </button>
+        </nav>
+        <div class="side-bottom">
+          <div class="team-mini">
+            <h2>Equipo · 3 personas</h2>
+            <div class="mini-member">
+              <span class="avatar">KC</span
+              ><span>Kevin Carrillo<span class="mini-role">Líder</span></span>
+            </div>
+            <div class="mini-member">
+              <span class="avatar">AB</span
+              ><span
+                >Abigail Bautista<span class="mini-role">Multimedia</span></span
+              >
+            </div>
+            <div class="mini-member">
+              <span class="avatar">MM</span
+              ><span
+                >Michael Multimedia<span class="mini-role"
+                  >Multimedia</span
+                ></span
+              >
+            </div>
+          </div>
+          <div class="side-note">El avance se guarda en este dispositivo.</div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="topbar">
+          <div class="crumb">
+            Equipo <span aria-hidden="true">/</span>
+            <strong id="crumb-current">Inicio</strong>
+          </div>
+          <div class="today">
+            <span class="today-dot" aria-hidden="true"></span>Plan de servicio
+          </div>
+        </div>
+        <div class="content">
+          <section class="view active" id="inicio" aria-labelledby="home-title">
+            <div class="intro-row">
+              <div>
+                <p class="eyebrow">Servir · conectar · crecer</p>
+                <h1 id="home-title">Un equipo, un mismo propósito.</h1>
+                <p class="lead">
+                  El espacio de organización del ministerio de multimedia. Aquí
+                  reunimos las tareas, reuniones y recursos para servir con
+                  intención.
+                </p>
+              </div>
+              <div class="intro-meta">
+                <strong>3 miembros</strong>Kevin · Abigail · Michael
+              </div>
+            </div>
+            <div class="overview-grid">
+              <article class="feature">
+                <p class="eyebrow">Enfoque del equipo</p>
+                <h2>La tecnología acompaña; la comunidad es el centro.</h2>
+                <p>
+                  En miércoles, salir de la rutina de multimedia también es
+                  parte del servicio: convivir con la congregación y cuidar los
+                  vínculos.
+                </p>
+                <div class="feature-foot">
+                  <span class="pill">Estudio bíblico</span
+                  ><span class="pill">Familia e iglesia</span
+                  ><span class="pill">Capacitación</span>
+                </div>
+              </article>
+              <article class="meeting-card">
+                <div class="meeting-head">
+                  <h2>Próximo paso</h2>
+                  <span class="tag">Reunión mensual</span>
+                </div>
+                <p>
+                  Al inicio, reunirse una vez al mes. Kevin y Michael coordinan
+                  los calendarios.
+                </p>
+                <div class="meeting-line">
+                  <span>Definir fecha de estudio bíblico</span
+                  ><strong>Equipo</strong>
+                </div>
+                <div class="meeting-line">
+                  <span>Coordinar calendarios</span
+                  ><strong>Kevin · Michael</strong>
+                </div>
+                <div class="meeting-line">
+                  <span>Coordinar salidas y próximas fechas</span
+                  ><strong>2 personas</strong>
+                </div>
+              </article>
+            </div>
+            <div class="section-heading">
+              <h2>Equipo de servicio</h2>
+              <p>Responsabilidades de material multimedia</p>
+            </div>
+            <div class="member-row">
+              <div class="member">
+                <span class="avatar">KC</span>
+                <div>
+                  <strong>Kevin Carrillo</strong
+                  ><small>Líder · videos, sobres y reunión mensual</small>
+                </div>
+              </div>
+              <div class="member">
+                <span class="avatar">AB</span>
+                <div>
+                  <strong>Abigail Bautista</strong
+                  ><small>Fondos, fuentes e imágenes</small>
+                </div>
+              </div>
+              <div class="member">
+                <span class="avatar">MM</span>
+                <div>
+                  <strong>Michael Multimedia</strong
+                  ><small>Holyrics, anuncios y cronograma</small>
+                </div>
+              </div>
+            </div>
+            <div class="section-heading">
+              <h2>Prioridades de material</h2>
+              <div class="progress-wrap">
+                <span id="progress-label">0 de 8 completadas</span
+                ><span class="progress-track"
+                  ><span class="progress-fill" id="progress-fill"></span
+                ></span>
+              </div>
+            </div>
+            <div class="task-list" id="priority-list">
+              <label class="task"
+                ><input type="checkbox" data-key="task-1" /><span
+                  ><span class="task-title"
+                    >Actualizar fondos de letras y fuentes</span
+                  ><span class="task-detail"
+                    >Material para canciones</span
+                  ></span
+                ><span class="task-owner">Abigail</span></label
+              >
+              <label class="task"
+                ><input type="checkbox" data-key="task-2" /><span
+                  ><span class="task-title"
+                    >Actualizar fondos de prédica y material sin internet</span
+                  ><span class="task-detail"
+                    >Recursos disponibles sin conexión</span
+                  ></span
+                ><span class="task-owner">Abigail</span></label
+              >
+              <label class="task"
+                ><input type="checkbox" data-key="task-3" /><span
+                  ><span class="task-title"
+                    >Reorganizar “BIENVENIDOS” y “ANUNCIOS” en Holyrics</span
+                  ><span class="task-detail"
+                    >Orden y actualización de contenido</span
+                  ></span
+                ><span class="task-owner">Michael</span></label
+              >
+              <label class="task"
+                ><input type="checkbox" data-key="task-4" /><span
+                  ><span class="task-title"
+                    >Crear videos de salida para niños y jóvenes</span
+                  ><span class="task-detail"
+                    >Preparar material para proyectar</span
+                  ></span
+                ><span class="task-owner">Kevin</span></label
+              >
+              <label class="task"
+                ><input type="checkbox" data-key="task-5" /><span
+                  ><span class="task-title"
+                    >Actualizar la imagen de los sobres</span
+                  ></span
+                ><span class="task-owner">Kevin</span></label
+              >
+              <label class="task"
+                ><input type="checkbox" data-key="task-6" /><span
+                  ><span class="task-title"
+                    >Preparar más imágenes motivacionales</span
+                  ></span
+                ><span class="task-owner">Abigail</span></label
+              >
+              <label class="task"
+                ><input type="checkbox" data-key="task-7" /><span
+                  ><span class="task-title"
+                    >Preparar imágenes, fondos y letras para el domingo</span
+                  ><span class="task-detail">Iglesia general</span></span
+                ><span class="task-owner">Equipo</span></label
+              >
+              <label class="task"
+                ><input type="checkbox" data-key="task-8" /><span
+                  ><span class="task-title"
+                    >Organizar el cronograma de eventos importantes</span
+                  ></span
+                ><span class="task-owner">Michael</span></label
+              >
+            </div>
+            <div class="footnote">
+              Marca las tareas al avanzar. El estado queda guardado localmente
+              en este navegador.
+            </div>
+          </section>
+
+          <section class="view" id="tareas" aria-labelledby="tasks-title">
+            <p class="eyebrow">Plan de trabajo</p>
+            <h1 id="tasks-title">Tareas del equipo</h1>
+            <p class="lead">
+              Material, actividades y organización para avanzar sin perder de
+              vista quién lo coordina.
+            </p>
+            <section class="crud-panel" aria-labelledby="shared-tasks-title">
+              <div class="crud-head">
+                <h2 id="shared-tasks-title">Tareas compartidas</h2>
+                <span id="crud-user" class="crud-user"></span>
+              </div>
+              <p id="crud-status" class="crud-status" aria-live="polite">
+                Conecta Supabase para gestionar tareas compartidas.
+              </p>
+              <form id="crud-login" class="crud-login">
+                <div class="crud-field">
+                  <label for="crud-email">Correo del equipo</label
+                  ><input
+                    id="crud-email"
+                    type="email"
+                    autocomplete="username"
+                    required
+                  />
+                </div>
+                <div class="crud-field">
+                  <label for="crud-password">Contraseña</label
+                  ><input
+                    id="crud-password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                  />
+                </div>
+                <button class="crud-button primary" type="submit">
+                  Iniciar sesión
+                </button>
+              </form>
+              <div id="crud-authenticated" class="crud-hidden">
+                <div class="crud-actions">
+                  <button
+                    id="crud-new"
+                    class="crud-button primary"
+                    type="button"
+                  >
+                    ＋ Nueva tarea</button
+                  ><button id="crud-logout" class="crud-button" type="button">
+                    Cerrar sesión
+                  </button>
+                </div>
+                <form id="crud-form" class="crud-form crud-hidden">
+                  <div class="crud-field">
+                    <label for="crud-title">Tarea</label
+                    ><input id="crud-title" maxlength="180" required />
+                  </div>
+                  <div class="crud-field">
+                    <label for="crud-area">Área</label
+                    ><select id="crud-area">
+                      <option>Material multimedia</option>
+                      <option>Actividades</option>
+                      <option>Organización</option>
+                      <option>Enfoque</option>
+                    </select>
+                  </div>
+                  <div class="crud-field">
+                    <label for="crud-assignee">Responsable</label
+                    ><select id="crud-assignee">
+                      <option value="">Sin asignar</option>
+                      <option>Kevin Carrillo</option>
+                      <option>Abigail Bautista</option>
+                      <option>Michael Multimedia</option>
+                      <option>Equipo</option>
+                    </select>
+                  </div>
+                  <div class="crud-field">
+                    <label for="crud-due-date">Fecha límite</label
+                    ><input id="crud-due-date" type="date" />
+                  </div>
+                  <div class="crud-field crud-span">
+                    <label for="crud-description">Descripción</label
+                    ><textarea
+                      id="crud-description"
+                      maxlength="1000"
+                    ></textarea>
+                  </div>
+                  <div class="crud-actions crud-span">
+                    <button class="crud-button primary" type="submit">
+                      Guardar tarea</button
+                    ><button id="crud-cancel" class="crud-button" type="button">
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+                <div id="crud-list" class="crud-list" aria-live="polite"></div>
+              </div>
+            </section>
+            <div class="block-title">
+              <span>01</span>
+              <h2>Material multimedia</h2>
+              <small>Responsables asignados</small>
+            </div>
+            <div class="task-list">
+              <label class="task"
+                ><input type="checkbox" data-key="task-1" /><span
+                  ><span class="task-title"
+                    >Actualizar fondos de letras y fuentes</span
+                  ><span class="task-detail">Letras de canciones</span></span
+                ><span class="task-owner">Abigail</span></label
+              >
+              <label class="task"
+                ><input type="checkbox" data-key="task-2" /><span
+                  ><span class="task-title"
+                    >Actualizar fondos de prédica y material sin internet</span
+                  ></span
+                ><span class="task-owner">Abigail</span></label
+              >
+              <label class="task"
+                ><input type="checkbox" data-key="task-3" /><span
+                  ><span class="task-title"
+                    >Actualizar y reorganizar BIENVENIDOS y ANUNCIOS en
+                    Holyrics</span
+                  ></span
+                ><span class="task-owner">Michael</span></label
+              >
+              <label class="task"
+                ><input type="checkbox" data-key="task-4" /><span
+                  ><span class="task-title"
+                    >Crear videos de salida para niños y jóvenes</span
+                  ></span
+                ><span class="task-owner">Kevin</span></label
+              >
+              <label class="task"
+                ><input type="checkbox" data-key="task-5" /><span
+                  ><span class="task-title"
+                    >Actualizar la imagen de los sobres</span
+                  ></span
+                ><span class="task-owner">Kevin</span></label
+              >
+              <label class="task"
+                ><input type="checkbox" data-key="task-6" /><span
+                  ><span class="task-title"
+                    >Crear más imágenes motivacionales</span
+                  ></span
+                ><span class="task-owner">Abigail</span></label
+              >
+            </div>
+            <div class="columns">
+              <div class="plain-panel">
+                <div class="block-title">
+                  <span>02</span>
+                  <h2>Actividades</h2>
+                </div>
+                <div class="checklist">
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="activity-1" /><span
+                      >Coordinar salidas y fechas próximas (2 personas).</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="activity-2" /><span
+                      >Coordinar eventos importantes y preparar cronograma.
+                      <strong>Michael</strong></span
+                    ></label
+                  >
+                </div>
+              </div>
+              <div class="plain-panel">
+                <div class="block-title">
+                  <span>03</span>
+                  <h2>Organización</h2>
+                </div>
+                <div class="checklist">
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="org-1" /><span
+                      >Organizar tiempos para conectar con la familia y la
+                      iglesia.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="org-2" /><span
+                      >Definir cuántas personas se necesitan para cada
+                      actividad.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="org-3" /><span
+                      >Capacitarnos en temas de multimedia.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="org-4" /><span
+                      >Organizar redes sociales.</span
+                    ></label
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="block-title">
+              <span>04</span>
+              <h2>Enfoque y crecimiento</h2>
+            </div>
+            <div class="checklist">
+              <label class="check-row"
+                ><input type="checkbox" data-key="focus-1" /><span
+                  >Organizar fechas de estudio bíblico.</span
+                ></label
+              >
+              <label class="check-row"
+                ><input type="checkbox" data-key="focus-2" /><span
+                  >Comenzar con una reunión al mes.
+                  <strong>Kevin y Michael</strong> coordinan calendarios.</span
+                ></label
+              >
+            </div>
+          </section>
+
+          <section class="view" id="reuniones" aria-labelledby="meetings-title">
+            <p class="eyebrow">Guías de servicio</p>
+            <h1 id="meetings-title">Reuniones</h1>
+            <p class="lead">
+              Roles y pasos concretos para que cada reunión fluya, con espacio
+              para estar presentes en comunidad.
+            </p>
+            <div class="block-title">
+              <span>MI</span>
+              <h2>Miércoles · reunión</h2>
+              <small>Mínimo 1 · máximo 2 personas</small>
+            </div>
+            <div class="columns">
+              <div class="plain-panel">
+                <h2>Antes y durante</h2>
+                <p>Llegar 30 minutos antes.</p>
+                <ol class="numbered">
+                  <li>Orar.</li>
+                  <li>Prender la laptop y el infocus.</li>
+                  <li>Abrir Holyrics y la consola.</li>
+                  <li>Conectar celular o tablet a Holyrics de forma remota.</li>
+                  <li>Poner versículos mientras escuchas la prédica.</li>
+                  <li>Poner imágenes de celular y Biblia.</li>
+                  <li>Poner fondo musical a la prédica y la oración.</li>
+                  <li>Preparar la canción final.</li>
+                  <li>Mostrar mensajes con puntos clave de la prédica.</li>
+                </ol>
+              </div>
+              <div class="plain-panel">
+                <h2>Enfoque del miércoles</h2>
+                <p>
+                  El servicio acompaña la reunión; no tiene que ocupar toda la
+                  experiencia.
+                </p>
+                <div class="callout">
+                  <strong>Pasar tiempo fuera de multimedia</strong>Salir de la
+                  rutina, convivir con la congregación y compartir con familia o
+                  amistades sin descuidar el servicio.
+                </div>
+                <div class="block-title">
+                  <span>DO</span>
+                  <h2>Domingo · jóvenes</h2>
+                  <small>1 persona · llegar 20 min antes</small>
+                </div>
+                <div class="checklist">
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="youth-1" /><span
+                      >Preparar las diapositivas que manden en Holyrics.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="youth-2" /><span
+                      >Poner música al inicio y al final.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="youth-3" /><span
+                      >Encender y coordinar las luces del auditorio.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="youth-4" /><span
+                      >Tomar fotografías de la reunión.
+                      <strong>Damaris</strong></span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="youth-5" /><span
+                      >Subir historias. <strong>Damaris</strong></span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="youth-6" /><span
+                      >Subir posts en tiempo real.
+                      <strong>Damaris</strong></span
+                    ></label
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="block-title">
+              <span>DO</span>
+              <h2>Domingo · iglesia general</h2>
+              <small>2 personas</small>
+            </div>
+            <div class="columns">
+              <div class="plain-panel">
+                <h2>Preparación</h2>
+                <div class="checklist">
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="general-1" /><span
+                      >Preparar imágenes y fondos para el domingo.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="general-2" /><span
+                      >Preparar letras de canciones.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="general-3" /><span
+                      >Preparar diapositivas previas a la prédica: silenciar el
+                      celular y descargar la Biblia.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="general-4" /><span
+                      >Preparar material de eventos.</span
+                    ></label
+                  >
+                </div>
+              </div>
+              <div class="plain-panel">
+                <h2>Durante la reunión</h2>
+                <div class="checklist">
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="general-5" /><span
+                      >Poner música al inicio y al final.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="general-6" /><span
+                      >Coordinar las luces del auditorio.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="general-7" /><span
+                      >Apoyar en redes sociales y fotografía en tiempo
+                      real.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="general-8" /><span
+                      >Realizar un post dominical de la iglesia general.</span
+                    ></label
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="footnote">
+              Cada casilla se sincroniza con las demás secciones de esta página
+              en el mismo navegador.
+            </div>
+          </section>
+
+          <section class="view" id="compras" aria-labelledby="shopping-title">
+            <p class="eyebrow">Recursos del equipo</p>
+            <h1 id="shopping-title">Compras y pendientes</h1>
+            <p class="lead">
+              Lista compartida para priorizar materiales y mejoras de los
+              espacios.
+            </p>
+            <div class="section-heading">
+              <h2>Material por conseguir</h2>
+              <div class="progress-wrap">
+                <span id="buy-progress-label">0 de 10 marcados</span>
+              </div>
+            </div>
+            <div class="buy-groups">
+              <div class="buy-group">
+                <h3>Conexiones y equipo</h3>
+                <div class="compact-checks">
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="buy-1" /><span
+                      >Cable RJ45 para conexión física a internet.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="buy-2" /><span
+                      >Convertidor USB a VGA y HDMI.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="buy-3" /><span
+                      >Pilas para multimedia: al menos 2 pares.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="buy-4" /><span
+                      >iMacBook para la iglesia en general.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="buy-5" /><span
+                      >Computadora para transmisiones.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="buy-6" /><span
+                      >Cable USB.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="buy-7" /><span
+                      >Cable HDMI.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="buy-8" /><span
+                      >Cable auxiliar.</span
+                    ></label
+                  >
+                </div>
+              </div>
+              <div class="buy-group">
+                <h3>Material e identificación</h3>
+                <div class="compact-checks">
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="buy-9" /><span
+                      >Gafetes de identificación.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="buy-10" /><span
+                      >Papel bond y cartulinas para imprimir.</span
+                    ></label
+                  >
+                </div>
+                <div class="block-title">
+                  <span>!</span>
+                  <h2>Reparaciones</h2>
+                </div>
+                <div class="compact-checks">
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="fix-1" /><span
+                      >Arreglar las luces.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="fix-2" /><span
+                      >Arreglar la máquina de humo.</span
+                    ></label
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="callout">
+              <strong>Equipo de iglesia</strong>El iMacBook y la computadora
+              para transmisiones son necesidades generales. Conviene definir
+              presupuesto y prioridad antes de comprar.
+            </div>
+          </section>
+
+          <section
+            class="view"
+            id="logistica"
+            aria-labelledby="logistics-title"
+          >
+            <p class="eyebrow">Espacios y comunicación</p>
+            <h1 id="logistics-title">Redes y logística</h1>
+            <p class="lead">
+              Una experiencia clara dentro y fuera de la iglesia: información
+              visible, fotografía y comunicación digital.
+            </p>
+            <div class="social-grid">
+              <div class="plain-panel">
+                <div class="block-title">
+                  <span>01</span>
+                  <h2>Redes sociales y fotografía</h2>
+                </div>
+                <div class="checklist">
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="social-1" /><span
+                      >Tomar fotografías para Instagram y Facebook en tiempo
+                      real.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="social-2" /><span
+                      >Subir historias de la reunión de jóvenes.
+                      <strong>Damaris</strong></span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="social-3" /><span
+                      >Publicar contenido en tiempo real.
+                      <strong>Damaris</strong></span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="social-4" /><span
+                      >Realizar un post el domingo de la iglesia en
+                      general.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="social-5" /><span
+                      >Organizar el calendario y responsables de redes
+                      sociales.</span
+                    ></label
+                  >
+                </div>
+              </div>
+              <div class="plain-panel">
+                <div class="block-title">
+                  <span>02</span>
+                  <h2>Señalización</h2>
+                </div>
+                <div class="checklist">
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="sign-1" /><span
+                      >Crear un cartel exterior con información general de la
+                      iglesia.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="sign-2" /><span
+                      >Hacer rótulos con nombres para cada auditorio.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="sign-3" /><span
+                      >Preparar rótulos para los baños.</span
+                    ></label
+                  >
+                  <label class="check-row"
+                    ><input type="checkbox" data-key="sign-4" /><span
+                      >Preparar rótulos de “No molestar” para jóvenes.</span
+                    ></label
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="callout">
+              <strong>Coordinación pendiente</strong>Definir quién toma las
+              fotografías, quién publica y quién revisa el contenido de cada
+              domingo.
+            </div>
+            <div class="footnote">
+              El contenido de esta página está preparado para el equipo: Kevin
+              Carrillo, Abigail Bautista y Michael Multimedia.
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      const navButtons = [...document.querySelectorAll(".nav button")];
+      const views = [...document.querySelectorAll(".view")];
+      const crumb = document.querySelector("#crumb-current");
+      const labels = {
+        inicio: "Inicio",
+        tareas: "Tareas",
+        reuniones: "Reuniones",
+        compras: "Compras",
+        logistica: "Logística",
+      };
+
+      function setView(viewId) {
+        views.forEach((view) =>
+          view.classList.toggle("active", view.id === viewId),
+        );
+        navButtons.forEach((button) => {
+          if (button.dataset.view === viewId)
+            button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        });
+        crumb.textContent = labels[viewId] || "Inicio";
+        history.replaceState(null, "", `#${viewId}`);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      navButtons.forEach((button) =>
+        button.addEventListener("click", () => setView(button.dataset.view)),
+      );
+
+      const checkboxes = [
+        ...document.querySelectorAll('input[type="checkbox"][data-key]'),
+      ];
+      checkboxes.forEach((checkbox) => {
+        const stored =
+          localStorage.getItem(`multimedia:${checkbox.dataset.key}`) === "true";
+        checkbox.checked = stored;
+        checkbox.closest(".task, .check-row")?.classList.toggle("done", stored);
+        checkbox.addEventListener("change", () => {
+          localStorage.setItem(
+            `multimedia:${checkbox.dataset.key}`,
+            String(checkbox.checked),
+          );
+          document
+            .querySelectorAll(`[data-key="${checkbox.dataset.key}"]`)
+            .forEach((sameTask) => {
+              sameTask.checked = checkbox.checked;
+              sameTask
+                .closest(".task, .check-row")
+                ?.classList.toggle("done", checkbox.checked);
+            });
+          updateProgress();
+        });
+      });
+
+      function updateProgress() {
+        const priority = [
+          ...document.querySelectorAll('#priority-list input[type="checkbox"]'),
+        ];
+        const complete = priority.filter((item) => item.checked).length;
+        document.querySelector("#progress-label").textContent =
+          `${complete} de ${priority.length} completadas`;
+        document.querySelector("#progress-fill").style.width =
+          `${priority.length ? (complete / priority.length) * 100 : 0}%`;
+        const shopping = [...document.querySelectorAll('[data-key^="buy-"]')];
+        document.querySelector("#buy-progress-label").textContent =
+          `${shopping.filter((item) => item.checked).length} de ${shopping.length} marcados`;
+      }
+      updateProgress();
+
+      const crudLoginForm = document.querySelector("#crud-login");
+      const crudTaskForm = document.querySelector("#crud-form");
+      const crudStatus = document.querySelector("#crud-status");
+      const crudTaskList = document.querySelector("#crud-list");
+      const crudAuthenticated = document.querySelector("#crud-authenticated");
+      const crudUser = document.querySelector("#crud-user");
+      let supabaseClient = null;
+      let editingTaskId = null;
+
+      function setCrudStatus(message, kind = "") {
+        crudStatus.textContent = message;
+        crudStatus.dataset.kind = kind;
+      }
+
+      function taskErrorMessage(error) {
+        if (error?.code === "42P01" || error?.code === "PGRST205")
+          return "No se encuentra multimedia_tasks. Ejecuta supabase-setup.sql en SQL Editor.";
+        if (error?.code === "42501" || error?.code === "PGRST301")
+          return "Supabase rechazó el acceso. Revisa la sesión, permisos y políticas RLS.";
+        return error?.message || "Ocurrió un error al conectar con Supabase.";
+      }
+
+      function resetCrudForm() {
+        editingTaskId = null;
+        crudTaskForm.reset();
+        crudTaskForm.classList.add("crud-hidden");
+        crudTaskForm.querySelector('button[type="submit"]').textContent =
+          "Guardar tarea";
+      }
+
+      function renderCrudTask(task) {
+        const row = document.createElement("article");
+        row.className = `crud-item${task.is_done ? " done" : ""}`;
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.is_done;
+        checkbox.setAttribute(
+          "aria-label",
+          `Marcar como completada: ${task.title}`,
+        );
+        checkbox.addEventListener("change", async () => {
+          checkbox.disabled = true;
+          const { error } = await supabaseClient
+            .from("multimedia_tasks")
+            .update({ is_done: checkbox.checked })
+            .eq("id", task.id);
+          if (error) {
+            setCrudStatus(taskErrorMessage(error), "error");
+            await loadSharedTasks();
+            return;
+          }
+          await loadSharedTasks();
+        });
+
+        const content = document.createElement("div");
+        const title = document.createElement("p");
+        title.className = "crud-item-title";
+        title.textContent = task.title;
+        const meta = document.createElement("p");
+        meta.className = "crud-item-meta";
+        const details = [task.area, task.assigned_to || "Sin asignar"];
+        if (task.due_date) details.push(`Fecha: ${task.due_date}`);
+        if (task.description) details.push(task.description);
+        meta.textContent = details.join(" · ");
+        content.append(title, meta);
+
+        const controls = document.createElement("div");
+        controls.className = "crud-item-controls";
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "crud-button";
+        editButton.textContent = "Editar";
+        editButton.addEventListener("click", () => {
+          editingTaskId = task.id;
+          document.querySelector("#crud-title").value = task.title;
+          document.querySelector("#crud-area").value = task.area;
+          document.querySelector("#crud-assignee").value =
+            task.assigned_to || "";
+          document.querySelector("#crud-due-date").value = task.due_date || "";
+          document.querySelector("#crud-description").value =
+            task.description || "";
+          crudTaskForm.querySelector('button[type="submit"]').textContent =
+            "Guardar cambios";
+          crudTaskForm.classList.remove("crud-hidden");
+          document.querySelector("#crud-title").focus();
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "crud-button danger";
+        deleteButton.textContent = "Eliminar";
+        deleteButton.addEventListener("click", async () => {
+          if (!window.confirm(`¿Eliminar “${task.title}”?`)) return;
+          deleteButton.disabled = true;
+          const { error } = await supabaseClient
+            .from("multimedia_tasks")
+            .delete()
+            .eq("id", task.id);
+          if (error) {
+            deleteButton.disabled = false;
+            setCrudStatus(taskErrorMessage(error), "error");
+            return;
+          }
+          setCrudStatus("Tarea eliminada.", "success");
+          await loadSharedTasks();
+        });
+
+        controls.append(editButton, deleteButton);
+        row.append(checkbox, content, controls);
+        return row;
+      }
+
+      async function loadSharedTasks() {
+        const { data, error } = await supabaseClient
+          .from("multimedia_tasks")
+          .select(
+            "id, title, description, area, assigned_to, is_done, due_date",
+          )
+          .order("created_at", { ascending: false });
+        if (error) {
+          setCrudStatus(taskErrorMessage(error), "error");
+          crudTaskList.replaceChildren();
+          return;
+        }
+        crudTaskList.replaceChildren();
+        if (!data.length) {
+          const empty = document.createElement("p");
+          empty.className = "crud-empty";
+          empty.textContent =
+            "Aún no hay tareas. Agrega la primera para el equipo.";
+          crudTaskList.append(empty);
+        } else {
+          data.forEach((task) => crudTaskList.append(renderCrudTask(task)));
+        }
+        setCrudStatus(
+          `${data.length} tareas compartidas con el equipo.`,
+          "success",
+        );
+      }
+
+      async function updateCrudSession(session) {
+        const signedIn = Boolean(session?.user);
+        crudLoginForm.classList.toggle("crud-hidden", signedIn);
+        crudAuthenticated.classList.toggle("crud-hidden", !signedIn);
+        crudUser.textContent = signedIn ? session.user.email : "";
+        if (signedIn) {
+          await loadSharedTasks();
+        } else {
+          resetCrudForm();
+          crudTaskList.replaceChildren();
+          if (supabaseClient)
+            setCrudStatus(
+              "Inicia sesión con una cuenta autorizada del equipo.",
+            );
+        }
+      }
+
+      const supabaseConfig = window.APP_CONFIG || {};
+      if (
+        !window.supabase?.createClient ||
+        !supabaseConfig.url ||
+        !supabaseConfig.publishableKey
+      ) {
+        setCrudStatus(
+          "Falta configurar SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY en .env; inicia la página con node server.js.",
+          "error",
+        );
+        crudLoginForm.classList.add("crud-hidden");
+      } else {
+        supabaseClient = window.supabase.createClient(
+          supabaseConfig.url,
+          supabaseConfig.publishableKey,
+        );
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          window.setTimeout(() => void updateCrudSession(session), 0);
+        });
+        supabaseClient.auth.getSession().then(({ data, error }) => {
+          if (error) setCrudStatus(taskErrorMessage(error), "error");
+          void updateCrudSession(data?.session);
+        });
+      }
+
+      crudLoginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!supabaseClient) return;
+        const submitButton = crudLoginForm.querySelector(
+          'button[type="submit"]',
+        );
+        submitButton.disabled = true;
+        setCrudStatus("Conectando...");
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: document.querySelector("#crud-email").value.trim(),
+          password: document.querySelector("#crud-password").value,
+        });
+        submitButton.disabled = false;
+        if (error) {
+          setCrudStatus(
+            "No se pudo iniciar sesión. Revisa el correo y la contraseña de Supabase Auth.",
+            "error",
+          );
+          return;
+        }
+        document.querySelector("#crud-password").value = "";
+        await updateCrudSession(data.session);
+      });
+
+      document.querySelector("#crud-new").addEventListener("click", () => {
+        resetCrudForm();
+        crudTaskForm.classList.remove("crud-hidden");
+        document.querySelector("#crud-title").focus();
+      });
+      document
+        .querySelector("#crud-cancel")
+        .addEventListener("click", resetCrudForm);
+      document
+        .querySelector("#crud-logout")
+        .addEventListener("click", async () => {
+          const { error } = await supabaseClient.auth.signOut({
+            scope: "local",
+          });
+          if (error) setCrudStatus(taskErrorMessage(error), "error");
+        });
+
+      crudTaskForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const wasEditing = Boolean(editingTaskId);
+        const submitButton = crudTaskForm.querySelector(
+          'button[type="submit"]',
+        );
+        submitButton.disabled = true;
+        const values = {
+          title: document.querySelector("#crud-title").value.trim(),
+          area: document.querySelector("#crud-area").value,
+          assigned_to: document.querySelector("#crud-assignee").value || null,
+          due_date: document.querySelector("#crud-due-date").value || null,
+          description: document.querySelector("#crud-description").value.trim(),
+        };
+        const query = editingTaskId
+          ? supabaseClient
+              .from("multimedia_tasks")
+              .update(values)
+              .eq("id", editingTaskId)
+          : supabaseClient.from("multimedia_tasks").insert(values);
+        const { error } = await query;
+        submitButton.disabled = false;
+        if (error) {
+          setCrudStatus(taskErrorMessage(error), "error");
+          return;
+        }
+        resetCrudForm();
+        setCrudStatus(
+          wasEditing ? "Tarea actualizada." : "Tarea creada.",
+          "success",
+        );
+        await loadSharedTasks();
+      });
+
+      const initialView = location.hash.slice(1);
+      if (labels[initialView]) setView(initialView);
+    </script>
+  </body>
+</html>

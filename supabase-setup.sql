@@ -1,0 +1,65 @@
+create table if not exists public.multimedia_tasks (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (length(btrim(title)) > 0),
+  description text not null default '',
+  area text not null check (
+    area in ('Material multimedia', 'Actividades', 'Organización', 'Enfoque')
+  ),
+  assigned_to text check (
+    assigned_to is null or assigned_to in (
+      'Kevin Carrillo',
+      'Abigail Bautista',
+      'Michael Multimedia',
+      'Equipo'
+    )
+  ),
+  is_done boolean not null default false,
+  due_date date,
+  created_by uuid references auth.users(id) on delete set null default auth.uid(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint multimedia_tasks_area_title_key unique (area, title)
+);
+
+alter table public.multimedia_tasks enable row level security;
+
+revoke all on table public.multimedia_tasks from anon, authenticated;
+grant select, insert, update, delete on table public.multimedia_tasks to authenticated;
+
+drop policy if exists "Team can read multimedia tasks" on public.multimedia_tasks;
+drop policy if exists "Team can create multimedia tasks" on public.multimedia_tasks;
+drop policy if exists "Team can update multimedia tasks" on public.multimedia_tasks;
+drop policy if exists "Team can delete multimedia tasks" on public.multimedia_tasks;
+
+create policy "Team can read multimedia tasks"
+  on public.multimedia_tasks for select
+  to authenticated
+  using (true);
+
+create policy "Team can create multimedia tasks"
+  on public.multimedia_tasks for insert
+  to authenticated
+  with check (true);
+
+create policy "Team can update multimedia tasks"
+  on public.multimedia_tasks for update
+  to authenticated
+  using (true)
+  with check (true);
+
+create policy "Team can delete multimedia tasks"
+  on public.multimedia_tasks for delete
+  to authenticated
+  using (true);
+
+insert into public.multimedia_tasks (title, description, area, assigned_to)
+values
+  ('Actualizar fondos de letras y fuentes', 'Material para canciones.', 'Material multimedia', 'Abigail Bautista'),
+  ('Actualizar fondos de prédica y material sin internet', 'Preparar recursos disponibles sin conexión.', 'Material multimedia', 'Abigail Bautista'),
+  ('Reorganizar BIENVENIDOS y ANUNCIOS en Holyrics', 'Actualizar y ordenar las secciones de bienvenida y anuncios.', 'Material multimedia', 'Michael Multimedia'),
+  ('Crear videos de salida para niños y jóvenes', 'Preparar material para proyectar.', 'Material multimedia', 'Kevin Carrillo'),
+  ('Actualizar la imagen de los sobres', '', 'Material multimedia', 'Kevin Carrillo'),
+  ('Preparar más imágenes motivacionales', '', 'Material multimedia', 'Abigail Bautista'),
+  ('Preparar imágenes, fondos y letras para el domingo', 'Material para la iglesia general.', 'Material multimedia', 'Equipo'),
+  ('Organizar el cronograma de eventos importantes', 'Coordinar fechas y actividades.', 'Actividades', 'Michael Multimedia')
+on conflict (area, title) do nothing;
