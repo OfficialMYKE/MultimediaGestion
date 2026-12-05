@@ -52,6 +52,43 @@ create policy "Team can delete multimedia tasks"
   to authenticated
   using (true);
 
+create table if not exists public.multimedia_checklist (
+  item_key text primary key check (length(btrim(item_key)) > 0),
+  is_done boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.multimedia_checklist enable row level security;
+
+revoke all on table public.multimedia_checklist from anon, authenticated;
+grant select, insert, update, delete on table public.multimedia_checklist to authenticated;
+
+drop policy if exists "Team can read multimedia checklist" on public.multimedia_checklist;
+drop policy if exists "Team can create multimedia checklist" on public.multimedia_checklist;
+drop policy if exists "Team can update multimedia checklist" on public.multimedia_checklist;
+drop policy if exists "Team can delete multimedia checklist" on public.multimedia_checklist;
+
+create policy "Team can read multimedia checklist"
+  on public.multimedia_checklist for select
+  to authenticated
+  using (true);
+
+create policy "Team can create multimedia checklist"
+  on public.multimedia_checklist for insert
+  to authenticated
+  with check (true);
+
+create policy "Team can update multimedia checklist"
+  on public.multimedia_checklist for update
+  to authenticated
+  using (true)
+  with check (true);
+
+create policy "Team can delete multimedia checklist"
+  on public.multimedia_checklist for delete
+  to authenticated
+  using (true);
+
 insert into public.multimedia_tasks (title, description, area, assigned_to)
 values
   ('Actualizar fondos de letras y fuentes', 'Material para canciones.', 'Material multimedia', 'Abigail Bautista'),

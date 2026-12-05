@@ -10,7 +10,7 @@
    SUPABASE_PUBLISHABLE_KEY=sb_publishable_tu_clave
    ```
 
-3. En Supabase, abre **SQL Editor**, pega el contenido de `supabase-setup.sql` y ejecútalo. Crea la tabla compartida, las políticas RLS y las ocho tareas iniciales.
+3. En Supabase, abre **SQL Editor**, pega el contenido de `supabase-setup.sql` y ejecútalo. Crea las tablas compartidas (`multimedia_tasks` y `multimedia_checklist`), las políticas RLS y las ocho tareas iniciales.
 4. En **Authentication > Settings**, desactiva los registros públicos. En **Authentication > Users**, invita por correo únicamente a las tres personas del equipo y completa la invitación desde cada buzón.
 5. Desde esta carpeta, inicia la web:
 
@@ -20,6 +20,6 @@
 
 6. Abre `http://127.0.0.1:4174`.
 
-La aplicación usa el inicio de sesión por correo y contraseña de Supabase Auth. Las altas, lecturas, cambios de estado, ediciones y eliminaciones de tareas se guardan en la tabla `public.multimedia_tasks`. Las otras listas de organización conservan por ahora sus casillas locales.
+La aplicación usa el inicio de sesión por correo y contraseña de Supabase Auth. Todo se guarda en la nube: las tareas en `public.multimedia_tasks` y el avance de todas las listas de verificación (prioridades, reuniones, compras, logística) en `public.multimedia_checklist`. Al iniciar sesión se sube el estado guardado en el dispositivo y desde ese punto cada casilla se sincroniza con Supabase en cuanto se marca. Sin sesión, las casillas siguen funcionando localmente en el dispositivo.
 
 `.env` está excluido de Git. La clave `service_role` y cualquier clave `secret` nunca deben ponerse en el navegador ni compartirse.
