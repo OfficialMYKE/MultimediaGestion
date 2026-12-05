@@ -222,6 +222,37 @@
         border-radius: 50%;
         background: var(--orange);
       }
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .cloud-status {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 6px 11px;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        background: #f1f4f1;
+        color: #5b6b60;
+        text-align: right;
+      }
+      .cloud-status[data-kind="ok"] {
+        background: var(--green-soft);
+        border-color: #cfe3d1;
+        color: var(--green);
+      }
+      .cloud-status[data-kind="error"] {
+        background: #fbe9e4;
+        border-color: #f0d3c8;
+        color: #96533c;
+      }
+      .cloud-status[data-kind="flash"] {
+        background: #e8eefb;
+        border-color: #d3ddf5;
+        color: #3f5a9a;
+      }
       .content {
         width: min(100%, 1180px);
         margin: 0 auto;
@@ -953,6 +984,15 @@
         .today {
           font-size: 10px;
         }
+        .topbar-right {
+          flex-direction: column-reverse;
+          align-items: flex-end;
+          gap: 5px;
+        }
+        .cloud-status {
+          font-size: 10px;
+          padding: 4px 9px;
+        }
       }
       @media (prefers-reduced-motion: reduce) {
         *,
@@ -1055,8 +1095,13 @@
             Equipo <span aria-hidden="true">/</span>
             <strong id="crumb-current">Inicio</strong>
           </div>
-          <div class="today">
-            <span class="today-dot" aria-hidden="true"></span>Plan de servicio
+          <div class="topbar-right">
+            <span id="cloud-status" class="cloud-status" aria-live="polite"
+              >Guardado local · sin sesión</span
+            >
+            <div class="today">
+              <span class="today-dot" aria-hidden="true"></span>Plan de servicio
+            </div>
           </div>
         </div>
         <div class="content">
@@ -1812,19 +1857,39 @@
         ...new Set(checkboxes.map((checkbox) => checkbox.dataset.key)),
       ];
       const syncNote = document.querySelector("#sync-note");
-      const syncNoteDefault = syncNote?.textContent || "";
+      const cloudStatus = document.querySelector("#cloud-status");
       let syncNoteTimer = null;
       let checklistSyncEnabled = false;
       let checklistUserId = null;
+      let realtimeChannel = null;
+      let tasksReloadTimer = null;
+      let persistentStatus = { text: "Guardado local · sin sesión", kind: "" };
 
-      function flashSyncNote(message) {
-        if (!syncNote) return;
-        syncNote.textContent = message;
-        clearTimeout(syncNoteTimer);
-        syncNoteTimer = setTimeout(() => {
-          syncNote.textContent = syncNoteDefault;
-        }, 6000);
+      function renderStatus() {
+        if (syncNote) syncNote.textContent = persistentStatus.text;
+        if (cloudStatus) {
+          cloudStatus.textContent = persistentStatus.text;
+          cloudStatus.dataset.kind = persistentStatus.kind;
+        }
       }
+
+      function setPersistentStatus(text, kind = "") {
+        persistentStatus = { text, kind };
+        clearTimeout(syncNoteTimer);
+        renderStatus();
+      }
+
+      function flashStatus(shortText, kind = "flash", longText = shortText) {
+        if (syncNote) syncNote.textContent = longText;
+        if (cloudStatus) {
+          cloudStatus.textContent = shortText;
+          cloudStatus.dataset.kind = kind;
+        }
+        clearTimeout(syncNoteTimer);
+        syncNoteTimer = setTimeout(renderStatus, 6000);
+      }
+
+      renderStatus();
 
       function readLocalChecklist() {
         const state = {};
@@ -1832,6 +1897,17 @@
           state[key] = localStorage.getItem(`multimedia:${key}`) === "true";
         });
         return state;
+      }
+
+      function readLocalChecklistTs(key) {
+        const raw = localStorage.getItem(`multimedia:ts:${key}`);
+        const ts = raw ? Date.parse(raw) : NaN;
+        return Number.isNaN(ts) ? 0 : ts;
+      }
+
+      function writeLocalChecklist(key, checked, ts) {
+        localStorage.setItem(`multimedia:${key}`, String(checked));
+        localStorage.setItem(`multimedia:ts:${key}`, new Date(ts).toISOString());
       }
 
       function applyChecklistState(state) {
@@ -1845,55 +1921,153 @@
         updateProgress();
       }
 
-      function saveChecklistLocally(key, checked) {
-        localStorage.setItem(`multimedia:${key}`, String(checked));
+      function applyChecklistValue(key, checked) {
+        document
+          .querySelectorAll(`[data-key="${key}"]`)
+          .forEach((sameTask) => {
+            sameTask.checked = checked;
+            sameTask
+              .closest(".task, .check-row")
+              ?.classList.toggle("done", checked);
+          });
+        updateProgress();
       }
 
-      async function saveChecklistToCloud(key, checked) {
-        if (!supabaseClient) return;
+      async function saveChecklistToCloud(key, checked, ts) {
+        if (!supabaseClient || !checklistSyncEnabled) return;
         const { error } = await supabaseClient
           .from("multimedia_checklist")
           .upsert({
             item_key: key,
             is_done: checked,
-            updated_at: new Date().toISOString(),
+            updated_at: new Date(ts).toISOString(),
           });
-        if (error) flashSyncNote(`No se pudo sincronizar en la nube: ${taskErrorMessage(error)}`);
+        if (error) {
+          setPersistentStatus("Error de sincronización", "error");
+          flashStatus(
+            "Error de sincronización",
+            "error",
+            `No se pudo guardar “${key}” en la nube: ${taskErrorMessage(error)}`,
+          );
+        } else {
+          setPersistentStatus("Nube sincronizada", "ok");
+        }
       }
 
       async function loadCloudChecklist() {
         if (!supabaseClient) return;
         const { data, error } = await supabaseClient
           .from("multimedia_checklist")
-          .select("item_key, is_done");
+          .select("item_key, is_done, updated_at");
         if (error) {
-          flashSyncNote(taskErrorMessage(error));
+          setPersistentStatus("Error de sincronización", "error");
+          flashStatus("Error de sincronización", "error", taskErrorMessage(error));
           return;
         }
+        const rows = new Map((data || []).map((row) => [row.item_key, row]));
         const state = readLocalChecklist();
-        const cloud = {};
-        (data || []).forEach((row) => {
-          cloud[row.item_key] = row.is_done;
+        const uploads = [];
+        checklistKeys.forEach((key) => {
+          const row = rows.get(key);
+          const localTs = readLocalChecklistTs(key);
+          if (row) {
+            const cloudTs = Date.parse(row.updated_at) || 0;
+            if (localTs > cloudTs) {
+              uploads.push({
+                item_key: key,
+                is_done: state[key],
+                updated_at: new Date(localTs).toISOString(),
+              });
+            } else {
+              state[key] = row.is_done;
+              writeLocalChecklist(key, row.is_done, cloudTs);
+            }
+          } else if (state[key]) {
+            const ts = localTs || Date.now();
+            writeLocalChecklist(key, true, ts);
+            uploads.push({
+              item_key: key,
+              is_done: true,
+              updated_at: new Date(ts).toISOString(),
+            });
+          }
         });
-        const pendingUpload = checklistKeys
-          .filter((key) => !(key in cloud))
-          .map((key) => ({
-            item_key: key,
-            is_done: state[key],
-            updated_at: new Date().toISOString(),
-          }));
-        if (pendingUpload.length) {
+        if (uploads.length) {
           const { error: upsertError } = await supabaseClient
             .from("multimedia_checklist")
-            .upsert(pendingUpload);
-          if (upsertError) flashSyncNote(taskErrorMessage(upsertError));
+            .upsert(uploads);
+          if (upsertError) {
+            setPersistentStatus("Error de sincronización", "error");
+            flashStatus(
+              "Error de sincronización",
+              "error",
+              taskErrorMessage(upsertError),
+            );
+            applyChecklistState(state);
+            return;
+          }
         }
-        checklistKeys.forEach((key) => {
-          if (key in cloud) state[key] = cloud[key];
-          saveChecklistLocally(key, state[key]);
-        });
         applyChecklistState(state);
-        flashSyncNote("Listas sincronizadas con la nube.");
+        setPersistentStatus("Nube sincronizada", "ok");
+        flashStatus("Listas sincronizadas", "ok", "Listas sincronizadas con la nube.");
+      }
+
+      function handleRemoteChecklist(row) {
+        if (!row || !row.item_key) return;
+        const key = row.item_key;
+        const remoteTs = Date.parse(row.updated_at || "") || 0;
+        if (!remoteTs || remoteTs <= readLocalChecklistTs(key)) return;
+        writeLocalChecklist(key, Boolean(row.is_done), remoteTs);
+        applyChecklistValue(key, Boolean(row.is_done));
+      }
+
+      function scheduleTasksReload() {
+        if (!checklistSyncEnabled) return;
+        clearTimeout(tasksReloadTimer);
+        tasksReloadTimer = setTimeout(() => {
+          if (checklistSyncEnabled && supabaseClient) void loadSharedTasks();
+        }, 400);
+      }
+
+      function startRealtime() {
+        if (!supabaseClient || realtimeChannel) return;
+        realtimeChannel = supabaseClient
+          .channel("multimedia-sync")
+          .on(
+            "postgres_changes",
+            { event: "INSERT", schema: "public", table: "multimedia_checklist" },
+            (payload) => handleRemoteChecklist(payload.new),
+          )
+          .on(
+            "postgres_changes",
+            { event: "UPDATE", schema: "public", table: "multimedia_checklist" },
+            (payload) => handleRemoteChecklist(payload.new),
+          )
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "multimedia_tasks" },
+            scheduleTasksReload,
+          )
+          .subscribe((status) => {
+            if (status === "SUBSCRIBED") {
+              setPersistentStatus("Nube sincronizada · en vivo", "ok");
+            } else if (status === "CHANNEL_ERROR") {
+              flashStatus(
+                "Sin tiempo real",
+                "error",
+                "Tiempo real no disponible. Los cambios se sincronizan al recargar la página.",
+              );
+            }
+          });
+      }
+
+      async function stopRealtime() {
+        clearTimeout(tasksReloadTimer);
+        if (realtimeChannel && supabaseClient) {
+          const channel = realtimeChannel;
+          realtimeChannel = null;
+          await supabaseClient.removeChannel(channel);
+        }
       }
 
       applyChecklistState(readLocalChecklist());
@@ -1902,17 +2076,10 @@
         checkbox.addEventListener("change", () => {
           const key = checkbox.dataset.key;
           const checked = checkbox.checked;
-          saveChecklistLocally(key, checked);
-          document
-            .querySelectorAll(`[data-key="${key}"]`)
-            .forEach((sameTask) => {
-              sameTask.checked = checked;
-              sameTask
-                .closest(".task, .check-row")
-                ?.classList.toggle("done", checked);
-            });
-          updateProgress();
-          if (checklistSyncEnabled) void saveChecklistToCloud(key, checked);
+          const ts = Date.now();
+          writeLocalChecklist(key, checked, ts);
+          applyChecklistValue(key, checked);
+          if (checklistSyncEnabled) void saveChecklistToCloud(key, checked, ts);
         });
       });
 
@@ -1950,6 +2117,14 @@
           return "No se encuentra la tabla en Supabase. Ejecuta supabase-setup.sql en SQL Editor.";
         if (error?.code === "42501" || error?.code === "PGRST301")
           return "Supabase rechazó el acceso. Revisa la sesión, permisos y políticas RLS.";
+        if (error?.code === "23505")
+          return "Ya existe una tarea con ese título en esa área.";
+        if (error?.code === "23514" || error?.code === "23502")
+          return "Revisa los datos de la tarea: título, área o responsable no válidos.";
+        if (error?.code === "23503")
+          return "Referencia no válida. Revisa los datos enviados.";
+        if (error?.code === "PGRST02" || error?.message?.includes("fetch failed"))
+          return "No hay conexión con Supabase. Revisa tu internet.";
         return error?.message || "Ocurrió un error al conectar con Supabase.";
       }
 
@@ -2082,11 +2257,14 @@
           if (checklistUserId !== session.user.id) {
             checklistUserId = session.user.id;
             await loadCloudChecklist();
+            startRealtime();
           }
           await loadSharedTasks();
         } else {
           checklistSyncEnabled = false;
           checklistUserId = null;
+          void stopRealtime();
+          setPersistentStatus("Guardado local · sin sesión", "");
           resetCrudForm();
           crudTaskList.replaceChildren();
           if (supabaseClient)

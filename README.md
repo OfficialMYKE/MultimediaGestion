@@ -20,6 +20,8 @@
 
 6. Abre `http://127.0.0.1:4174`.
 
-La aplicación usa el inicio de sesión por correo y contraseña de Supabase Auth. Todo se guarda en la nube: las tareas en `public.multimedia_tasks` y el avance de todas las listas de verificación (prioridades, reuniones, compras, logística) en `public.multimedia_checklist`. Al iniciar sesión se sube el estado guardado en el dispositivo y desde ese punto cada casilla se sincroniza con Supabase en cuanto se marca. Sin sesión, las casillas siguen funcionando localmente en el dispositivo.
+La aplicación usa el inicio de sesión por correo y contraseña de Supabase Auth. Todo se guarda en la nube: las tareas en `public.multimedia_tasks` y el avance de todas las listas de verificación (prioridades, reuniones, compras, logística) en `public.multimedia_checklist`. Al iniciar sesión se sube el estado guardado en el dispositivo y desde ese punto cada casilla se sincroniza con Supabase en cuanto se marca. Sin sesión, las casillas siguen funcionando localmente en el dispositivo. La barra superior muestra el estado de sincronización (local, nube, en vivo o error).
+
+El último bloque de `supabase-setup.sql` agrega ambas tablas a la publicación `supabase_realtime` para que los cambios aparezcan en vivo en todos los dispositivos conectados. Si no lo ejecutas, la app sigue funcionando y sincroniza al recargar.
 
 `.env` está excluido de Git. La clave `service_role` y cualquier clave `secret` nunca deben ponerse en el navegador ni compartirse.

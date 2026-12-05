@@ -100,3 +100,21 @@ values
   ('Preparar imágenes, fondos y letras para el domingo', 'Material para la iglesia general.', 'Material multimedia', 'Equipo'),
   ('Organizar el cronograma de eventos importantes', 'Coordinar fechas y actividades.', 'Actividades', 'Michael Multimedia')
 on conflict (area, title) do nothing;
+
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'multimedia_tasks'
+    ) then
+      alter publication supabase_realtime add table public.multimedia_tasks;
+    end if;
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'multimedia_checklist'
+    ) then
+      alter publication supabase_realtime add table public.multimedia_checklist;
+    end if;
+  end if;
+end $$;
