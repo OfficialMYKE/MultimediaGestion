@@ -28,18 +28,21 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error("PORT debe ser un número entre 1 y 65535.");
 }
 
-function isServiceRoleKey(key) {
-  if (key.startsWith("sb_secret_")) return true;
+function legacyJwtRole(key) {
   const tokenParts = key.split(".");
-  if (tokenParts.length !== 3) return false;
+  if (tokenParts.length !== 3) return "";
   try {
     return (
       JSON.parse(Buffer.from(tokenParts[1], "base64url").toString("utf8"))
-        .role === "service_role"
+        .role || ""
     );
   } catch {
-    return false;
+    return "";
   }
+}
+
+function isServiceRoleKey(key) {
+  return key.startsWith("sb_secret_") || legacyJwtRole(key) === "service_role";
 }
 
 let supabaseOrigin = "";
@@ -58,6 +61,17 @@ if (isServiceRoleKey(publishableKey)) {
 if (production && (!supabaseUrl || !publishableKey)) {
   throw new Error(
     "Configura SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY en el hosting.",
+  );
+}
+
+if (
+  production &&
+  publishableKey &&
+  !publishableKey.startsWith("sb_publishable_") &&
+  legacyJwtRole(publishableKey) !== "anon"
+) {
+  throw new Error(
+    "SUPABASE_PUBLISHABLE_KEY debe ser una Publishable key o la clave legacy anon.",
   );
 }
 

@@ -2332,11 +2332,13 @@
       }
 
       const supabaseConfig = window.APP_CONFIG || {};
-      if (
-        !window.supabase?.createClient ||
-        !supabaseConfig.url ||
-        !supabaseConfig.publishableKey
-      ) {
+      if (!window.supabase?.createClient) {
+        setCrudStatus(
+          "No se pudo cargar el cliente de Supabase. Recarga la página o contacta al administrador.",
+          "error",
+        );
+        crudLoginForm.classList.add("crud-hidden");
+      } else if (!supabaseConfig.url || !supabaseConfig.publishableKey) {
         setCrudStatus(
           "Falta configurar SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY en .env; inicia la página con node server.js.",
           "error",
