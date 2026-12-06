@@ -11,35 +11,16 @@ SUPABASE_PUBLISHABLE_KEY=sb_publishable_tu_clave
 
 Para desarrollo local, copia `.env.example` a `.env` y rellena esos valores. `.env` está excluido de Git. En producción, define las mismas dos variables en la configuración privada del hosting; no subas `.env`.
 
-No se necesita `service_role`, una clave `secret`, una contraseña de base de datos ni un `DATABASE_URL` en la aplicación. La clave publicable se envía al navegador por diseño; RLS y la allowlist autorizan cada operación en Postgres. El servidor rechaza claves secret/service_role en modo producción.
+No se necesita `service_role`, una clave `secret`, una contraseña de base de datos ni un `DATABASE_URL` en la aplicación. La clave publicable se envía al navegador por diseño; RLS reserva las escrituras para sesiones autenticadas. El servidor rechaza claves secret/service_role en modo producción.
 
 ## Base de datos y acceso
 
-1. En **Supabase → SQL Editor**, ejecuta todo `supabase-setup.sql`. Crea `multimedia_users`, tareas y checklist; activa RLS, vincula perfiles a `auth.users`, añade triggers de auditoría e intenta habilitar Realtime. Si existe la allowlist antigua, migra las cuentas Auth que coincidan.
-2. En **Authentication → Sign In / Providers**, habilita Email. Desactiva los registros públicos en los ajustes de Auth.
-3. En **Authentication → Users**, invita solo a las tres cuentas del equipo y completa las invitaciones.
-4. Después de invitar las cuentas, registra sus perfiles en SQL Editor. Sustituye los correos de ejemplo por los correos reales:
+1. En **Supabase → SQL Editor**, ejecuta todo `supabase-setup.sql`. Crea `multimedia_users`, tareas y checklist; activa RLS, añade un trigger que crea el perfil al registrarse y habilita Realtime cuando esté disponible. También crea perfiles para las cuentas Auth que ya existían.
+2. En **Authentication → Sign In / Providers**, habilita Email y permite nuevos registros. Puedes mantener la confirmación de correo habilitada; la página informa a la persona que debe confirmarlo antes de iniciar sesión.
+3. En **Authentication → URL Configuration**, configura **Site URL** con la URL HTTPS desplegada y añade la URL local de desarrollo a **Redirect URLs**. Para Render será, por ejemplo, `https://multimedia-gestion.onrender.com/**` cuando Render asigne el dominio.
+4. Abre la página, elige **Crear cuenta** y completa nombre, correo y contraseña. El trigger crea el perfil automáticamente; después inicia sesión con esas credenciales.
 
-   ```sql
-   insert into public.multimedia_users (id, email, display_name, role)
-   select account.id, lower(account.email), team.display_name, team.role
-   from (values
-     (lower('correo-kevin@ejemplo.com'), 'Kevin Carrillo', 'leader'),
-     (lower('correo-abigail@ejemplo.com'), 'Abigail Bautista', 'member'),
-     (lower('correo-michael@ejemplo.com'), 'Michael Multimedia', 'member')
-   ) as team(email, display_name, role)
-   join auth.users as account on lower(account.email) = team.email
-   on conflict (id) do update
-     set email = excluded.email,
-         display_name = excluded.display_name,
-         role = excluded.role,
-         is_active = true;
-   ```
-
-5. Si un miembro deja el equipo, establece `is_active = false` en `public.multimedia_users`; esto revoca su acceso a las tablas.
-6. En **Authentication → URL Configuration**, configura **Site URL** con la URL HTTPS desplegada y añade la URL local de desarrollo a **Redirect URLs**. Para Render será, por ejemplo, `https://multimedia-gestion.onrender.com/**` cuando Render asigne el dominio.
-
-`multimedia_users` guarda solo el UUID de Auth, correo, nombre, rol y estado activo; nunca guarda contraseñas. El login valida el correo y contraseña con Supabase Auth y después busca el perfil por `auth.uid()`. Los miembros solo pueden leer su propio perfil; el rol `anon` no tiene permisos en las tablas. Todas las políticas de tareas y checklist exigen un perfil activo.
+La tabla `multimedia_users` guarda UUID de Auth, correo, nombre y rol; nunca almacena contraseñas. Toda cuenta registrada y autenticada puede usar el CRUD de tareas y listas. Si el proyecto Supabase se comparte con otras aplicaciones, cualquier usuario autenticado en ese mismo proyecto tendrá acceso a este espacio: usa un proyecto dedicado para este sitio. Para reducir registros automatizados, configura CAPTCHA en Supabase Auth antes de publicar el signup abierto.
 
 ## Desarrollo local
 

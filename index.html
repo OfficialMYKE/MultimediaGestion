@@ -508,14 +508,47 @@
       .crud-status[data-kind="success"] {
         color: var(--green);
       }
+      .auth-mode-switch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        width: min(100%, 360px);
+        margin: 0 0 14px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #edf1eb;
+      }
+      .auth-mode-button {
+        min-height: 34px;
+        padding: 6px 10px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .auth-mode-button[aria-pressed="true"] {
+        background: var(--surface);
+        color: var(--green);
+        box-shadow: 0 1px 3px rgba(28, 48, 40, 0.12);
+      }
       .crud-login,
       .crud-form {
         display: grid;
         gap: 12px;
       }
       .crud-login {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-        align-items: end;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .crud-login .crud-auth-submit {
+        grid-column: 1 / -1;
+        justify-self: start;
+      }
+      .auth-register-only {
+        display: grid;
       }
       .crud-form {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -914,6 +947,10 @@
         .crud-form {
           grid-template-columns: minmax(0, 1fr);
         }
+        .crud-login .crud-auth-submit {
+          grid-column: auto;
+          width: 100%;
+        }
         .crud-span {
           grid-column: auto;
         }
@@ -1282,11 +1319,47 @@
                 <span id="crud-user" class="crud-user"></span>
               </div>
               <p id="crud-status" class="crud-status" aria-live="polite">
-                Conecta Supabase para gestionar tareas compartidas.
+                Inicia sesión o crea una cuenta para participar.
+              </p>
+              <div
+                class="auth-mode-switch"
+                role="group"
+                aria-label="Acceso a la cuenta"
+              >
+                <button
+                  class="auth-mode-button"
+                  type="button"
+                  data-auth-mode="login"
+                  aria-pressed="true"
+                >
+                  Iniciar sesión
+                </button>
+                <button
+                  class="auth-mode-button"
+                  type="button"
+                  data-auth-mode="register"
+                  aria-pressed="false"
+                >
+                  Crear cuenta
+                </button>
+              </div>
+              <p id="crud-auth-hint" class="crud-user">
+                Usa tu correo y contraseña.
               </p>
               <form id="crud-login" class="crud-login">
+                <div class="crud-field auth-register-only crud-hidden">
+                  <label for="crud-display-name">Nombre</label>
+                  <input
+                    id="crud-display-name"
+                    type="text"
+                    autocomplete="name"
+                    maxlength="80"
+                    required
+                    disabled
+                  />
+                </div>
                 <div class="crud-field">
-                  <label for="crud-email">Correo del equipo</label
+                  <label for="crud-email">Correo electrónico</label
                   ><input
                     id="crud-email"
                     type="email"
@@ -1303,7 +1376,24 @@
                     required
                   />
                 </div>
-                <button class="crud-button primary" type="submit">
+                <div class="crud-field auth-register-only crud-hidden">
+                  <label for="crud-password-confirm"
+                    >Confirmar contraseña</label
+                  >
+                  <input
+                    id="crud-password-confirm"
+                    type="password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                    disabled
+                  />
+                </div>
+                <button
+                  id="crud-auth-submit"
+                  class="crud-button primary crud-auth-submit"
+                  type="submit"
+                >
                   Iniciar sesión
                 </button>
               </form>
@@ -2135,8 +2225,52 @@
       const crudTaskList = document.querySelector("#crud-list");
       const crudAuthenticated = document.querySelector("#crud-authenticated");
       const crudUser = document.querySelector("#crud-user");
+      const crudAuthHint = document.querySelector("#crud-auth-hint");
+      const crudAuthSubmit = document.querySelector("#crud-auth-submit");
+      const authModeButtons = [
+        ...document.querySelectorAll("[data-auth-mode]"),
+      ];
+      const registerFields = [
+        ...document.querySelectorAll(".auth-register-only"),
+      ];
       let supabaseClient = null;
       let editingTaskId = null;
+      let authMode = "login";
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        const registering = mode === "register";
+        authModeButtons.forEach((button) => {
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.authMode === mode),
+          );
+        });
+        registerFields.forEach((field) => {
+          field.classList.toggle("crud-hidden", !registering);
+          field.querySelector("input").disabled = !registering;
+        });
+        document.querySelector("#crud-password").autocomplete = registering
+          ? "new-password"
+          : "current-password";
+        document.querySelector("#crud-password").minLength = registering
+          ? 8
+          : 1;
+        crudAuthSubmit.textContent = registering
+          ? "Crear cuenta"
+          : "Iniciar sesión";
+        crudAuthHint.textContent = registering
+          ? "Crea una cuenta con tu nombre, correo y una contraseña de al menos 8 caracteres."
+          : "Entra con el correo y la contraseña de tu cuenta.";
+      }
+
+      authModeButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          setAuthMode(button.dataset.authMode);
+          setCrudStatus("");
+        });
+      });
+      setAuthMode("login");
 
       function setCrudStatus(message, kind = "") {
         crudStatus.textContent = message;
@@ -2160,6 +2294,21 @@
         )
           return "No hay conexión con Supabase. Revisa tu internet.";
         return error?.message || "Ocurrió un error al conectar con Supabase.";
+      }
+
+      function authErrorMessage(error) {
+        const message = error?.message?.toLowerCase() || "";
+        if (message.includes("invalid login credentials"))
+          return "El correo o la contraseña no coinciden.";
+        if (message.includes("already registered"))
+          return "Ya existe una cuenta con ese correo. Inicia sesión.";
+        if (message.includes("password") && message.includes("weak"))
+          return "La contraseña es débil. Usa al menos 8 caracteres.";
+        if (message.includes("email not confirmed"))
+          return "Confirma tu correo desde el enlace que te enviamos antes de iniciar sesión.";
+        if (message.includes("rate limit"))
+          return "Se hicieron demasiados intentos. Espera un momento y vuelve a probar.";
+        return error?.message || "No se pudo completar la autenticación.";
       }
 
       function resetCrudForm() {
@@ -2285,34 +2434,18 @@
         const signedIn = Boolean(session?.user);
         let profile = null;
         if (signedIn) {
-          const { data, error: membershipError } = await supabaseClient
+          const { data } = await supabaseClient
             .from("multimedia_users")
-            .select("id, email, display_name, role, is_active")
+            .select("id, email, display_name, role")
             .eq("id", session.user.id)
             .maybeSingle();
           profile = data;
-          if (membershipError || !profile?.is_active) {
-            checklistSyncEnabled = false;
-            await supabaseClient.auth.signOut({ scope: "local" });
-            crudLoginForm.classList.remove("crud-hidden");
-            crudAuthenticated.classList.add("crud-hidden");
-            crudUser.textContent = "";
-            resetCrudForm();
-            crudTaskList.replaceChildren();
-            setCrudStatus(
-              membershipError
-                ? taskErrorMessage(membershipError)
-                : "Esta cuenta no tiene un perfil activo. Pide al administrador que la agregue en multimedia_users.",
-              "error",
-            );
-            return;
-          }
         }
         crudLoginForm.classList.toggle("crud-hidden", signedIn);
         crudAuthenticated.classList.toggle("crud-hidden", !signedIn);
         const roleLabel = profile?.role === "leader" ? "Líder" : "Multimedia";
         crudUser.textContent = signedIn
-          ? `${profile.display_name} · ${roleLabel}`
+          ? `${profile?.display_name || session.user.user_metadata?.display_name || session.user.email} · ${roleLabel}`
           : "";
         if (signedIn) {
           checklistSyncEnabled = true;
@@ -2330,9 +2463,7 @@
           resetCrudForm();
           crudTaskList.replaceChildren();
           if (supabaseClient)
-            setCrudStatus(
-              "Inicia sesión con una cuenta autorizada del equipo.",
-            );
+            setCrudStatus("Inicia sesión o crea una cuenta nueva.");
         }
       }
 
@@ -2366,25 +2497,61 @@
       crudLoginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (!supabaseClient) return;
-        const submitButton = crudLoginForm.querySelector(
-          'button[type="submit"]',
+        crudAuthSubmit.disabled = true;
+        setCrudStatus(
+          authMode === "register" ? "Creando cuenta..." : "Iniciando sesión...",
         );
-        submitButton.disabled = true;
-        setCrudStatus("Conectando...");
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-          email: document.querySelector("#crud-email").value.trim(),
-          password: document.querySelector("#crud-password").value,
-        });
-        submitButton.disabled = false;
-        if (error) {
-          setCrudStatus(
-            "No se pudo iniciar sesión. Revisa el correo y la contraseña de Supabase Auth.",
-            "error",
-          );
-          return;
+        const email = document.querySelector("#crud-email").value.trim();
+        const password = document.querySelector("#crud-password").value;
+
+        try {
+          let result;
+          if (authMode === "register") {
+            const displayName = document
+              .querySelector("#crud-display-name")
+              .value.trim();
+            const passwordConfirm = document.querySelector(
+              "#crud-password-confirm",
+            ).value;
+            if (password !== passwordConfirm) {
+              setCrudStatus("Las contraseñas no coinciden.", "error");
+              return;
+            }
+            result = await supabaseClient.auth.signUp({
+              email,
+              password,
+              options: { data: { display_name: displayName } },
+            });
+          } else {
+            result = await supabaseClient.auth.signInWithPassword({
+              email,
+              password,
+            });
+          }
+
+          if (result.error) {
+            setCrudStatus(authErrorMessage(result.error), "error");
+            return;
+          }
+
+          document.querySelector("#crud-password").value = "";
+          document.querySelector("#crud-password-confirm").value = "";
+          if (authMode === "register" && !result.data.session) {
+            crudLoginForm.reset();
+            setAuthMode("login");
+            setCrudStatus(
+              "Cuenta creada. Revisa tu correo y confirma la dirección antes de iniciar sesión.",
+              "success",
+            );
+            return;
+          }
+
+          await updateCrudSession(result.data.session);
+        } catch (error) {
+          setCrudStatus(authErrorMessage(error), "error");
+        } finally {
+          crudAuthSubmit.disabled = false;
         }
-        document.querySelector("#crud-password").value = "";
-        await updateCrudSession(data.session);
       });
 
       document.querySelector("#crud-new").addEventListener("click", () => {

@@ -9,7 +9,7 @@ create table if not exists public.multimedia_tasks (
     assigned_to is null or assigned_to in (
       'Kevin Carrillo',
       'Abigail Bautista',
-      'Michael Multimedia',
+      'Michael Carrillo',
       'Equipo'
     )
   ),
@@ -20,21 +20,6 @@ create table if not exists public.multimedia_tasks (
   updated_at timestamptz not null default now(),
   constraint multimedia_tasks_area_title_key unique (area, title)
 );
-
-create table if not exists public.multimedia_allowed_users (
-  email text primary key check (email = lower(btrim(email)) and position('@' in email) > 1),
-  created_at timestamptz not null default now()
-);
-
-alter table public.multimedia_allowed_users enable row level security;
-revoke all on table public.multimedia_allowed_users from anon, authenticated;
-grant select on table public.multimedia_allowed_users to authenticated;
-
-drop policy if exists "Team members can read own access"
-  on public.multimedia_allowed_users;
-create policy "Team members can read own access"
-  on public.multimedia_allowed_users for select to authenticated
-  using (email = lower(coalesce((select auth.jwt() ->> 'email'), '')));
 
 create table if not exists public.multimedia_users (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -53,21 +38,56 @@ drop policy if exists "Users can read their own active profile"
   on public.multimedia_users;
 create policy "Users can read their own active profile"
   on public.multimedia_users for select to authenticated
-  using (id = (select auth.uid()) and is_active);
+  using (id = (select auth.uid()));
 
-do $$
+insert into public.multimedia_users (id, email, display_name, role, is_active)
+select
+  account.id,
+  lower(account.email),
+  coalesce(
+    nullif(btrim(account.raw_user_meta_data ->> 'display_name'), ''),
+    split_part(account.email, '@', 1)
+  ),
+  'member',
+  true
+from auth.users as account
+where nullif(btrim(account.email), '') is not null
+on conflict (id) do nothing;
+
+create or replace function public.handle_new_multimedia_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
 begin
-  if to_regclass('public.multimedia_allowed_users') is not null then
-    execute $migration$
-      insert into public.multimedia_users (id, email, display_name, role)
-      select account.id, lower(account.email), lower(account.email), 'member'
-      from public.multimedia_allowed_users as allowed
-      join auth.users as account on lower(account.email) = allowed.email
-      on conflict (id) do nothing
-    $migration$;
+  if new.email is not null and length(btrim(new.email)) > 0 then
+    insert into public.multimedia_users (id, email, display_name, role, is_active)
+    values (
+      new.id,
+      lower(new.email),
+      coalesce(
+        nullif(btrim(new.raw_user_meta_data ->> 'display_name'), ''),
+        split_part(new.email, '@', 1)
+      ),
+      'member',
+      true
+    )
+    on conflict (id) do nothing;
   end if;
+  return new;
 end;
 $$;
+
+revoke all on function public.handle_new_multimedia_user() from public, anon, authenticated;
+grant execute on function public.handle_new_multimedia_user() to supabase_auth_admin;
+
+drop trigger if exists on_multimedia_auth_user_created on auth.users;
+create trigger on_multimedia_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_multimedia_user();
+
+drop table if exists public.multimedia_allowed_users;
 
 alter table public.multimedia_tasks enable row level security;
 
@@ -82,38 +102,23 @@ drop policy if exists "Team can delete multimedia tasks" on public.multimedia_ta
 create policy "Team can read multimedia tasks"
   on public.multimedia_tasks for select
   to authenticated
-  using (exists (
-    select 1 from public.multimedia_users as member
-    where member.id = (select auth.uid()) and member.is_active
-  ));
+  using (true);
 
 create policy "Team can create multimedia tasks"
   on public.multimedia_tasks for insert
   to authenticated
-  with check (exists (
-    select 1 from public.multimedia_users as member
-    where member.id = (select auth.uid()) and member.is_active
-  ));
+  with check (true);
 
 create policy "Team can update multimedia tasks"
   on public.multimedia_tasks for update
   to authenticated
-  using (exists (
-    select 1 from public.multimedia_users as member
-    where member.id = (select auth.uid()) and member.is_active
-  ))
-  with check (exists (
-    select 1 from public.multimedia_users as member
-    where member.id = (select auth.uid()) and member.is_active
-  ));
+  using (true)
+  with check (true);
 
 create policy "Team can delete multimedia tasks"
   on public.multimedia_tasks for delete
   to authenticated
-  using (exists (
-    select 1 from public.multimedia_users as member
-    where member.id = (select auth.uid()) and member.is_active
-  ));
+  using (true);
 
 create table if not exists public.multimedia_checklist (
   item_key text primary key check (length(btrim(item_key)) > 0),
@@ -134,30 +139,18 @@ drop policy if exists "Team can delete multimedia checklist" on public.multimedi
 create policy "Team can read multimedia checklist"
   on public.multimedia_checklist for select
   to authenticated
-  using (exists (
-    select 1 from public.multimedia_users as member
-    where member.id = (select auth.uid()) and member.is_active
-  ));
+  using (true);
 
 create policy "Team can create multimedia checklist"
   on public.multimedia_checklist for insert
   to authenticated
-  with check (exists (
-    select 1 from public.multimedia_users as member
-    where member.id = (select auth.uid()) and member.is_active
-  ));
+  with check (true);
 
 create policy "Team can update multimedia checklist"
   on public.multimedia_checklist for update
   to authenticated
-  using (exists (
-    select 1 from public.multimedia_users as member
-    where member.id = (select auth.uid()) and member.is_active
-  ))
-  with check (exists (
-    select 1 from public.multimedia_users as member
-    where member.id = (select auth.uid()) and member.is_active
-  ));
+  using (true)
+  with check (true);
 
 create or replace function public.set_multimedia_updated_at()
 returns trigger
