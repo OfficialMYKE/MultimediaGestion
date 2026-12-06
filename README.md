@@ -15,24 +15,31 @@ No se necesita `service_role`, una clave `secret`, una contraseña de base de da
 
 ## Base de datos y acceso
 
-1. En **Supabase → SQL Editor**, ejecuta todo `supabase-setup.sql`. Crea las tablas, activa RLS, limita tareas y checklist al equipo, añade triggers de auditoría e intenta habilitar Realtime.
+1. En **Supabase → SQL Editor**, ejecuta todo `supabase-setup.sql`. Crea `multimedia_users`, tareas y checklist; activa RLS, vincula perfiles a `auth.users`, añade triggers de auditoría e intenta habilitar Realtime. Si existe la allowlist antigua, migra las cuentas Auth que coincidan.
 2. En **Authentication → Sign In / Providers**, habilita Email. Desactiva los registros públicos en los ajustes de Auth.
 3. En **Authentication → Users**, invita solo a las tres cuentas del equipo y completa las invitaciones.
-4. Agrega los correos reales autorizados en SQL Editor. Reemplaza los ejemplos; no dejes esos ejemplos activos:
+4. Después de invitar las cuentas, registra sus perfiles en SQL Editor. Sustituye los correos de ejemplo por los correos reales:
 
    ```sql
-   insert into public.multimedia_allowed_users (email)
-   values
-     (lower('correo-kevin@ejemplo.com')),
-     (lower('correo-abigail@ejemplo.com')),
-     (lower('correo-michael@ejemplo.com'))
-   on conflict (email) do nothing;
+   insert into public.multimedia_users (id, email, display_name, role)
+   select account.id, lower(account.email), team.display_name, team.role
+   from (values
+     (lower('correo-kevin@ejemplo.com'), 'Kevin Carrillo', 'leader'),
+     (lower('correo-abigail@ejemplo.com'), 'Abigail Bautista', 'member'),
+     (lower('correo-michael@ejemplo.com'), 'Michael Multimedia', 'member')
+   ) as team(email, display_name, role)
+   join auth.users as account on lower(account.email) = team.email
+   on conflict (id) do update
+     set email = excluded.email,
+         display_name = excluded.display_name,
+         role = excluded.role,
+         is_active = true;
    ```
 
-5. Si un miembro deja el equipo, elimina su correo de `public.multimedia_allowed_users`; esto revoca el acceso a la base.
+5. Si un miembro deja el equipo, establece `is_active = false` en `public.multimedia_users`; esto revoca su acceso a las tablas.
 6. En **Authentication → URL Configuration**, configura **Site URL** con la URL HTTPS desplegada y añade la URL local de desarrollo a **Redirect URLs**. Para Render será, por ejemplo, `https://multimedia-gestion.onrender.com/**` cuando Render asigne el dominio.
 
-La tabla de acceso no concede permisos de escritura al navegador: los miembros autenticados solo pueden leer su propia fila de allowlist. El rol `anon` no tiene permisos en ninguna tabla. Todas las políticas de escritura comprueban esa pertenencia.
+`multimedia_users` guarda solo el UUID de Auth, correo, nombre, rol y estado activo; nunca guarda contraseñas. El login valida el correo y contraseña con Supabase Auth y después busca el perfil por `auth.uid()`. Los miembros solo pueden leer su propio perfil; el rol `anon` no tiene permisos en las tablas. Todas las políticas de tareas y checklist exigen un perfil activo.
 
 ## Desarrollo local
 

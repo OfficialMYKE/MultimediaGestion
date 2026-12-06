@@ -36,6 +36,39 @@ create policy "Team members can read own access"
   on public.multimedia_allowed_users for select to authenticated
   using (email = lower(coalesce((select auth.jwt() ->> 'email'), '')));
 
+create table if not exists public.multimedia_users (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text not null unique check (email = lower(btrim(email)) and position('@' in email) > 1),
+  display_name text not null check (length(btrim(display_name)) > 0),
+  role text not null default 'member' check (role in ('leader', 'member')),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.multimedia_users enable row level security;
+revoke all on table public.multimedia_users from anon, authenticated;
+grant select on table public.multimedia_users to authenticated;
+
+drop policy if exists "Users can read their own active profile"
+  on public.multimedia_users;
+create policy "Users can read their own active profile"
+  on public.multimedia_users for select to authenticated
+  using (id = (select auth.uid()) and is_active);
+
+do $$
+begin
+  if to_regclass('public.multimedia_allowed_users') is not null then
+    execute $migration$
+      insert into public.multimedia_users (id, email, display_name, role)
+      select account.id, lower(account.email), lower(account.email), 'member'
+      from public.multimedia_allowed_users as allowed
+      join auth.users as account on lower(account.email) = allowed.email
+      on conflict (id) do nothing
+    $migration$;
+  end if;
+end;
+$$;
+
 alter table public.multimedia_tasks enable row level security;
 
 revoke all on table public.multimedia_tasks from anon, authenticated;
@@ -50,36 +83,36 @@ create policy "Team can read multimedia tasks"
   on public.multimedia_tasks for select
   to authenticated
   using (exists (
-    select 1 from public.multimedia_allowed_users as member
-    where member.email = lower(coalesce((select auth.jwt() ->> 'email'), ''))
+    select 1 from public.multimedia_users as member
+    where member.id = (select auth.uid()) and member.is_active
   ));
 
 create policy "Team can create multimedia tasks"
   on public.multimedia_tasks for insert
   to authenticated
   with check (exists (
-    select 1 from public.multimedia_allowed_users as member
-    where member.email = lower(coalesce((select auth.jwt() ->> 'email'), ''))
+    select 1 from public.multimedia_users as member
+    where member.id = (select auth.uid()) and member.is_active
   ));
 
 create policy "Team can update multimedia tasks"
   on public.multimedia_tasks for update
   to authenticated
   using (exists (
-    select 1 from public.multimedia_allowed_users as member
-    where member.email = lower(coalesce((select auth.jwt() ->> 'email'), ''))
+    select 1 from public.multimedia_users as member
+    where member.id = (select auth.uid()) and member.is_active
   ))
   with check (exists (
-    select 1 from public.multimedia_allowed_users as member
-    where member.email = lower(coalesce((select auth.jwt() ->> 'email'), ''))
+    select 1 from public.multimedia_users as member
+    where member.id = (select auth.uid()) and member.is_active
   ));
 
 create policy "Team can delete multimedia tasks"
   on public.multimedia_tasks for delete
   to authenticated
   using (exists (
-    select 1 from public.multimedia_allowed_users as member
-    where member.email = lower(coalesce((select auth.jwt() ->> 'email'), ''))
+    select 1 from public.multimedia_users as member
+    where member.id = (select auth.uid()) and member.is_active
   ));
 
 create table if not exists public.multimedia_checklist (
@@ -102,28 +135,28 @@ create policy "Team can read multimedia checklist"
   on public.multimedia_checklist for select
   to authenticated
   using (exists (
-    select 1 from public.multimedia_allowed_users as member
-    where member.email = lower(coalesce((select auth.jwt() ->> 'email'), ''))
+    select 1 from public.multimedia_users as member
+    where member.id = (select auth.uid()) and member.is_active
   ));
 
 create policy "Team can create multimedia checklist"
   on public.multimedia_checklist for insert
   to authenticated
   with check (exists (
-    select 1 from public.multimedia_allowed_users as member
-    where member.email = lower(coalesce((select auth.jwt() ->> 'email'), ''))
+    select 1 from public.multimedia_users as member
+    where member.id = (select auth.uid()) and member.is_active
   ));
 
 create policy "Team can update multimedia checklist"
   on public.multimedia_checklist for update
   to authenticated
   using (exists (
-    select 1 from public.multimedia_allowed_users as member
-    where member.email = lower(coalesce((select auth.jwt() ->> 'email'), ''))
+    select 1 from public.multimedia_users as member
+    where member.id = (select auth.uid()) and member.is_active
   ))
   with check (exists (
-    select 1 from public.multimedia_allowed_users as member
-    where member.email = lower(coalesce((select auth.jwt() ->> 'email'), ''))
+    select 1 from public.multimedia_users as member
+    where member.id = (select auth.uid()) and member.is_active
   ));
 
 create or replace function public.set_multimedia_updated_at()

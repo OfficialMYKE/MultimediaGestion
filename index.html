@@ -2283,13 +2283,15 @@
 
       async function updateCrudSession(session) {
         const signedIn = Boolean(session?.user);
+        let profile = null;
         if (signedIn) {
-          const { data: membership, error: membershipError } =
-            await supabaseClient
-              .from("multimedia_allowed_users")
-              .select("email")
-              .maybeSingle();
-          if (membershipError || !membership) {
+          const { data, error: membershipError } = await supabaseClient
+            .from("multimedia_users")
+            .select("id, email, display_name, role, is_active")
+            .eq("id", session.user.id)
+            .maybeSingle();
+          profile = data;
+          if (membershipError || !profile?.is_active) {
             checklistSyncEnabled = false;
             await supabaseClient.auth.signOut({ scope: "local" });
             crudLoginForm.classList.remove("crud-hidden");
@@ -2300,7 +2302,7 @@
             setCrudStatus(
               membershipError
                 ? taskErrorMessage(membershipError)
-                : "Esta cuenta no está autorizada para el equipo. Pide al administrador que agregue su correo en multimedia_allowed_users.",
+                : "Esta cuenta no tiene un perfil activo. Pide al administrador que la agregue en multimedia_users.",
               "error",
             );
             return;
@@ -2308,7 +2310,10 @@
         }
         crudLoginForm.classList.toggle("crud-hidden", signedIn);
         crudAuthenticated.classList.toggle("crud-hidden", !signedIn);
-        crudUser.textContent = signedIn ? session.user.email : "";
+        const roleLabel = profile?.role === "leader" ? "Líder" : "Multimedia";
+        crudUser.textContent = signedIn
+          ? `${profile.display_name} · ${roleLabel}`
+          : "";
         if (signedIn) {
           checklistSyncEnabled = true;
           if (checklistUserId !== session.user.id) {
